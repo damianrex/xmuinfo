@@ -29,6 +29,18 @@ const Progress = {
   setLast(ep) { localStorage.setItem('xmu:lastEpisode', JSON.stringify(ep)); }
 };
 
+// Podcasts que seguís: sus episodios nuevos aparecen arriba
+const Follows = {
+  all() { return JSON.parse(localStorage.getItem('xmu:follows') || '[]'); },
+  has(id) { return this.all().some(s => s.id === id); },
+  toggle(show) {
+    const l = this.all();
+    const i = l.findIndex(s => s.id === show.id);
+    i >= 0 ? l.splice(i, 1) : l.unshift(show);
+    localStorage.setItem('xmu:follows', JSON.stringify(l));
+  }
+};
+
 const Podcasts = {
   el: document.getElementById('podcast-list'),
   chips: document.getElementById('podcast-cats'),
@@ -76,15 +88,42 @@ const Podcasts = {
     try {
       this.shows = (await API.topPodcasts(id)).filter(s => s.id);
       this.el.innerHTML = `${this.resumeCard()}
+        ${id === '' && Follows.all().length ? '<div id="new-eps"></div>' : ''}
+        <h2>${id === '' ? 'Los más escuchados' : 'Más escuchados'}</h2>
         <div class="grid">${this.shows.map(s => `
           <button class="tile" data-show="${s.id}">
             <img src="${s.image}" alt="" loading="lazy">
             <strong>${UI.esc(s.title)}</strong>
             <span>${UI.esc(s.artist || '')}</span>
           </button>`).join('')}</div>`;
+      if (id === '' && Follows.all().length) this.loadNew();
     } catch {
       this.el.innerHTML = UI.error('No se pudieron cargar los podcasts.', () => this.select(id));
     }
+  },
+
+  async loadNew() {
+    const box = document.getElementById('new-eps');
+    if (!box) return;
+    box.innerHTML = `<h2>Nuevos de tus podcasts</h2>${UI.loading()}`;
+    const lists = await Promise.all(Follows.all().map(f => API.episodes(f.id).then(e => e.slice(0, 3)).catch(() => [])));
+    this.newEps = lists.flat()
+      .map(e => ({ ...e, date: new Date(e.date) }))
+      .sort((a, b) => b.date - a.date).slice(0, 8);
+    if (!document.body.contains(box)) return;
+    box.innerHTML = this.newEps.length ? `<h2>Nuevos de tus podcasts</h2>
+      <ol class="list">${this.newEps.map(ep => this.epRow(ep, 'data-newep')).join('')}</ol>` : '';
+  },
+
+  epRow(ep, attr = 'data-ep') {
+    const p = Progress.get(ep.id);
+    const pct = p && p.dur ? Math.min(100, Math.round(p.pos / p.dur * 100)) : 0;
+    return `<li class="row ep" ${attr}="${ep.id}">
+      <button class="mini-play" aria-label="Reproducir">▶</button>
+      <div class="meta"><strong>${UI.esc(ep.title)}</strong>
+        <span>${attr === 'data-newep' ? `${UI.esc(ep.podcast)} · ` : ''}${ep.date.toLocaleDateString('es-AR', { day: 'numeric', month: 'short' })}${ep.minutes ? ` · ${ep.minutes} min` : ''}${pct > 0 ? ` · ${pct >= 97 ? 'escuchado' : `${pct}%`}` : ''}</span>
+        ${pct > 0 && pct < 97 ? `<i class="bar"><b style="width:${pct}%"></b></i>` : ''}
+      </div></li>`;
   },
 
   async search(q) {
@@ -107,7 +146,8 @@ const Podcasts = {
   },
 
   async openShow(id) {
-    const show = this.shows.find(s => s.id === id);
+    const show = this.shows.find(s => s.id === id) || Follows.all().find(s => s.id === id);
+    this.openShowData = show;
     this.chips.hidden = true;
     this.el.innerHTML = UI.loading();
     window.scrollTo(0, 0);
@@ -119,16 +159,8 @@ const Podcasts = {
           <img src="${show?.image || this.episodes[0]?.image}" alt="">
           <div><strong>${UI.esc(show?.title || this.episodes[0]?.podcast || '')}</strong><span>${UI.esc(show?.artist || '')}</span></div>
         </div>
-        <ol class="list">${this.episodes.map(ep => {
-          const p = Progress.get(ep.id);
-          const pct = p && p.dur ? Math.min(100, Math.round(p.pos / p.dur * 100)) : 0;
-          return `<li class="row ep" data-ep="${ep.id}">
-            <button class="mini-play" aria-label="Reproducir">▶</button>
-            <div class="meta"><strong>${UI.esc(ep.title)}</strong>
-              <span>${ep.date.toLocaleDateString('es-AR', { day: 'numeric', month: 'short' })}${ep.minutes ? ` · ${ep.minutes} min` : ''}${pct > 0 ? ` · ${pct >= 97 ? 'escuchado' : `${pct}%`}` : ''}</span>
-              ${pct > 0 && pct < 97 ? `<i class="bar"><b style="width:${pct}%"></b></i>` : ''}
-            </div></li>`;
-        }).join('')}</ol>`;
+        <button class="follow ${Follows.has(id) ? 'on' : ''}" data-follow="${id}">${Follows.has(id) ? '✓ Siguiendo' : '+ Seguir'}</button>
+        <ol class="list">${this.episodes.map(ep => this.epRow(ep)).join('')}</ol>`;
     } catch {
       this.el.innerHTML = UI.error('No se pudieron cargar los episodios.', () => this.openShow(id));
     }
@@ -150,6 +182,18 @@ const Podcasts = {
     if (t.closest('[data-resume]')) return this.playEpisode(Progress.last());
     const show = t.closest('[data-show]');
     if (show) return this.openShow(show.dataset.show);
+    const fol = t.closest('[data-follow]');
+    if (fol) {
+      const ep0 = this.episodes?.[0];
+      const sh = this.openShowData || { id: fol.dataset.follow, title: ep0?.podcast, artist: '', image: ep0?.image };
+      Follows.toggle({ id: sh.id, title: sh.title, artist: sh.artist, image: sh.image });
+      const on = Follows.has(sh.id);
+      fol.classList.toggle('on', on);
+      fol.textContent = on ? '✓ Siguiendo' : '+ Seguir';
+      return;
+    }
+    const ne = t.closest('[data-newep]');
+    if (ne) return this.playEpisode(this.newEps.find(x => x.id === ne.dataset.newep));
     const ep = t.closest('[data-ep]');
     if (ep) this.playEpisode(this.episodes.find(x => x.id === ep.dataset.ep));
   }

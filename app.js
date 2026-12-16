@@ -178,6 +178,26 @@ const saveSong = () => {
 document.getElementById('car-save').addEventListener('click', saveSong);
 document.getElementById('save-btn').addEventListener('click', saveSong);
 document.getElementById('car-ytm').addEventListener('click', () => { if (Player.song) window.location.href = Saved.ytm(Player.song); });
+// Temporizador: apaga el audio solo después de X minutos
+const sleepBtn = document.getElementById('car-sleep');
+const SLEEPS = [0, 15, 30, 60, 90];
+let sleepEnd = 0, sleepIdx = 0, sleepTimer;
+const showSleep = () => {
+  if (!sleepEnd) { sleepBtn.textContent = '⏾ Apagar: no'; return; }
+  const m = Math.max(0, Math.ceil((sleepEnd - Date.now()) / 60000));
+  sleepBtn.textContent = `⏾ Se apaga en ${m} min`;
+};
+sleepBtn.addEventListener('click', () => {
+  sleepIdx = (sleepIdx + 1) % SLEEPS.length;
+  clearInterval(sleepTimer);
+  sleepEnd = SLEEPS[sleepIdx] ? Date.now() + SLEEPS[sleepIdx] * 60000 : 0;
+  if (sleepEnd) sleepTimer = setInterval(() => {
+    if (Date.now() >= sleepEnd) { audio.pause(); sleepEnd = 0; sleepIdx = 0; clearInterval(sleepTimer); }
+    showSleep();
+  }, 15000);
+  showSleep();
+});
+
 // Deslizar hacia abajo para cerrar
 let y0 = null;
 car.addEventListener('touchstart', e => { y0 = e.touches[0].clientY; }, { passive: true });

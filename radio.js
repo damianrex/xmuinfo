@@ -28,7 +28,7 @@ const Favs = {
 
 // Radios sin anuncios, probadas
 const st = (id, name, desc, url) => ({ id, name, desc, url, noAds: true });
-const SOMA = (c, name, desc) => st(`soma-${c}`, name, `SomaFM · ${desc}`, `https://ice1.somafm.com/${c}-128-mp3`);
+const SOMA = (c, name, desc) => ({ ...st(`soma-${c}`, name, `SomaFM · ${desc}`, `https://ice1.somafm.com/${c}-128-mp3`), logo: `https://somafm.com/logos/256/${c}256.png` });
 const RP = (c, name, desc) => st(`rp-${c}`, name, desc, `https://stream.radioparadise.com/${c}-192`);
 const FIP = (c, name, desc) => st(`fip-${c}`, name, `Francia · ${desc}`, `https://icecast.radiofrance.fr/${c}-hifi.aac`);
 const KEXP = st('kexp', 'KEXP', 'Seattle · indie y rock, la mejor radio alternativa', 'https://kexp.streamguys1.com/kexp160.aac');

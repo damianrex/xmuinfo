@@ -275,3 +275,9 @@ h2 { font-size: 20px; font-weight: 700; margin: 26px 0 10px; letter-spacing: -0.
 .car-save, .car-ytm { height: 56px; border-radius: 16px; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
 .car-save { border: 0; background: var(--accent); color: var(--accent-ink); }
 .car-ytm { border: 1px solid var(--line); background: var(--surface); color: var(--text); }
+
+.car-extra { display: flex; gap: 10px; justify-content: center; }
+.car.live .car-speed#car-speed { display: none; }
+.car.live .car-speed { visibility: visible; }
+.follow { height: 44px; padding: 0 20px; border-radius: 22px; border: 1px solid var(--accent); background: none; color: var(--accent); font: inherit; font-weight: 700; margin: 4px 0 10px; cursor: pointer; }
+.follow.on { background: var(--accent); color: var(--accent-ink); }
