@@ -14,6 +14,21 @@ const STYLES = [
 
 const NEW_DAYS = 60;
 
+// Una lista de YT Music por estilo. Se guarda en el teléfono; data/playlists.json trae las de arranque.
+const Playlists = {
+  defaults: {},
+  async load() {
+    try { this.defaults = await (await fetch('data/playlists.json', { cache: 'no-cache' })).json(); } catch {}
+  },
+  mine() { return JSON.parse(localStorage.getItem('xmu:playlists') || '{}'); },
+  get(style) { return this.mine()[style || 'todo'] || this.defaults[style || 'todo'] || ''; },
+  set(style, id) { const m = this.mine(); m[style || 'todo'] = id; localStorage.setItem('xmu:playlists', JSON.stringify(m)); },
+  parse(url) {
+    const m = String(url).match(/[?&]list=([\w-]+)/) || String(url).trim().match(/^((?:PL|RD|OL|VL)[\w-]+)$/);
+    return m ? m[1] : '';
+  }
+};
+
 const Music = {
   el: document.getElementById('music-list'),
   chips: document.getElementById('music-styles'),
@@ -28,7 +43,16 @@ const Music = {
       if (b) this.select(b.dataset.id);
     });
     this.el.addEventListener('click', e => this.onClick(e));
+    this.el.addEventListener('submit', e => {
+      e.preventDefault();
+      const id = Playlists.parse(e.target.url.value);
+      if (!id) return alertBox('Ese enlace no parece una lista. Tiene que tener "list=" adentro.');
+      Playlists.set(this.current, id);
+      this.select(this.current);
+      alertBox('Lista guardada.');
+    });
     this.el.innerHTML = UI.loading();
+    await Playlists.load();
     try {
       const r = await fetch('data/music.json', { cache: 'no-cache' });
       this.songs = (await r.json()).songs;
@@ -60,17 +84,29 @@ const Music = {
       this.el.innerHTML = '<div class="placeholder"><span class="dot"></span><p>Todavía no hay temas de este estilo en los rankings.</p></div>';
       return;
     }
+    const pl = Playlists.get(id);
     this.el.innerHTML = `
-      <div class="actions">
-        <button class="cta" data-play-all><span>▶</span> Escuchar ${id ? UI.esc(name) : 'todo'}</button>
-        <button class="ghost" data-send title="Para escuchar con la pantalla apagada">Mandar a YouTube</button>
+      ${pl ? `<div class="actions">
+        <button class="cta" data-play-list><span>▶</span> Escuchar ${id ? UI.esc(name) : 'todo'}</button>
+        <button class="ghost" data-send-list title="Para escuchar con la pantalla apagada">Abrir en YT Music</button>
       </div>
+      <button class="link" data-edit-list>Cambiar lista de ${UI.esc(name)}</button>`
+      : this.listForm(name)}
       ${fresh.length ? `<h2>Nuevos y buenos</h2>${this.rows(fresh, 'fresh', true)}` : ''}
       <h2>${id ? `Top ${UI.esc(name)}` : 'Top en Argentina'}</h2>
       ${this.rows(top, 'top')}`;
   },
 
   queue() { return [...this.view.fresh, ...this.view.top]; },
+
+  listForm(name, value = '') {
+    return `<form class="list-form" data-list-form>
+      <label>Pegá el enlace de una lista de YT Music para <b>${UI.esc(name)}</b></label>
+      <p>En YT Music abrí la lista, tocá <b>Compartir</b> → <b>Copiar enlace</b> y pegalo acá.</p>
+      <input class="search" name="url" type="url" placeholder="https://music.youtube.com/playlist?list=..." value="${UI.esc(value)}" autocomplete="off">
+      <button class="cta" type="submit">Guardar lista</button>
+    </form>`;
+  },
 
   rows(list, group, isNew = false) {
     return `<ol class="list">${list.map((s, i) => `
@@ -82,8 +118,18 @@ const Music = {
   },
 
   onClick(e) {
-    if (e.target.closest('[data-play-all]')) return MusicPlayer.start(this.queue(), 0);
-    if (e.target.closest('[data-send]')) return MusicPlayer.sendToYouTube(this.queue());
+    const pl = Playlists.get(this.current);
+    const name = STYLES.find(s => s.id === this.current)?.name || 'Todo';
+    if (e.target.closest('[data-play-list]')) return MusicPlayer.startPlaylist(pl);
+    if (e.target.closest('[data-send-list]')) {
+      MusicPlayer.pause();
+      window.location.href = `https://music.youtube.com/playlist?list=${encodeURIComponent(pl)}`;
+      return;
+    }
+    if (e.target.closest('[data-edit-list]')) {
+      e.target.closest('[data-edit-list]').outerHTML = this.listForm(name, `https://music.youtube.com/playlist?list=${pl}`);
+      return;
+    }
     const row = e.target.closest('[data-group]');
     if (!row) return;
     const i = Number(row.dataset.i) + (row.dataset.group === 'top' ? this.view.fresh.length : 0);
@@ -108,7 +154,7 @@ const MusicPlayer = {
           events: {
             onReady: () => resolve(),
             onStateChange: e => this.onState(e.data),
-            onError: () => this.next()
+            onError: () => (this.mode === 'playlist' ? this.yt.nextVideo() : this.next())
           }
         });
       };
@@ -134,15 +180,33 @@ const MusicPlayer = {
     this.playCurrent();
   },
 
+  mode: 'songs',
+
+  async startPlaylist(listId) {
+    this.mode = 'playlist';
+    Player.useMusic();
+    Player.setNowPlaying('Cargando lista…', 'YouTube Music');
+    await this.load();
+    this.yt.loadPlaylist({ list: listId, listType: 'playlist', index: 0 });
+    this.yt.setShuffle?.(false);
+  },
+
   playCurrent() {
+    this.mode = 'songs';
     const s = this.list[this.i];
     if (!s) return;
     this.yt.loadVideoById(s.yt);
     Player.setNowPlaying(s.title, s.artist, s.image);
   },
 
-  next() { if (this.i < this.list.length - 1) { this.i++; this.playCurrent(); } },
-  prev() { if (this.i > 0) { this.i--; this.playCurrent(); } },
+  next() {
+    if (this.mode === 'playlist') return this.yt.nextVideo();
+    if (this.i < this.list.length - 1) { this.i++; this.playCurrent(); }
+  },
+  prev() {
+    if (this.mode === 'playlist') return this.yt.previousVideo();
+    if (this.i > 0) { this.i--; this.playCurrent(); }
+  },
   toggle() {
     if (!this.yt) return;
     this.yt.getPlayerState() === YT.PlayerState.PLAYING ? this.yt.pauseVideo() : this.yt.playVideo();
@@ -150,7 +214,13 @@ const MusicPlayer = {
   pause() { this.yt?.pauseVideo?.(); },
 
   onState(state) {
-    if (state === YT.PlayerState.ENDED) this.next();
+    if (this.mode === 'playlist') {
+      if (state === YT.PlayerState.PLAYING) {
+        const d = this.yt.getVideoData();
+        const id = d.video_id;
+        Player.setNowPlaying(d.title || 'YouTube Music', d.author || '', id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : '');
+      }
+    } else if (state === YT.PlayerState.ENDED) this.next();
     Player.setPlaying(state === YT.PlayerState.PLAYING);
   },
 
