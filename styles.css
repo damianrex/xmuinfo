@@ -239,3 +239,4 @@ h2 { font-size: 20px; font-weight: 700; margin: 26px 0 10px; letter-spacing: -0.
 #radio-search { margin-bottom: 16px; }
 .top h1 { color: var(--accent); }
 .player { border-color: rgba(255, 138, 0, .35); }
+.updated { color: var(--muted); font-size: 13px; margin: 12px 0 0; }

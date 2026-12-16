@@ -2,7 +2,7 @@ name: Actualizar noticias
 
 on:
   schedule:
-    - cron: "40 * * * *" # cada hora
+    - cron: "10,40 * * * *" # cada media hora
   workflow_dispatch:
 
 permissions:

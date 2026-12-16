@@ -3,7 +3,7 @@ import { writeFile } from 'node:fs/promises';
 
 const GN = 'hl=es-419&gl=AR&ceid=AR:es-419';
 const TOPICS = [
-  { id: 'ia', name: 'IA', url: `https://news.google.com/rss/search?q=%22inteligencia+artificial%22+OR+OpenAI+OR+ChatGPT+OR+Gemini+OR+Claude+when:2d&${GN}` },
+  { id: 'ia', name: 'IA', url: `https://news.google.com/rss/search?q=%22inteligencia+artificial%22+OR+OpenAI+OR+ChatGPT+OR+Gemini+OR+Claude+when:1d&${GN}` },
   { id: 'tecno', name: 'Tecnología', url: `https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?${GN}` },
   { id: 'argentina', name: 'Argentina', url: `https://news.google.com/rss?${GN}` },
   { id: 'mundo', name: 'Mundo', url: `https://news.google.com/rss/headlines/section/topic/WORLD?${GN}` },
@@ -27,6 +27,7 @@ for (const t of TOPICS) {
       if (source && title.endsWith(` - ${source}`)) title = title.slice(0, -source.length - 3);
       return { title, source, link: tag(it, 'link'), date: new Date(tag(it, 'pubDate')).toISOString() };
     }).filter(i => i.title && i.link)
+      .filter(i => Date.now() - new Date(i.date) < 36 * 3600e3) // solo de las últimas 36 horas
       .sort((a, b) => b.date.localeCompare(a.date)).slice(0, 40);
     out.topics.push({ id: t.id, name: t.name, items });
     console.log(t.id, items.length);

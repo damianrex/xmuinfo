@@ -34,7 +34,9 @@ const News = {
     this.el.innerHTML = UI.loading();
     try {
       const r = await fetch('data/news.json', { cache: 'no-cache' });
-      this.topics = (await r.json()).topics;
+      const data = await r.json();
+      this.topics = data.topics;
+      this.updated = data.updated;
       this.topics.push({ id: 'x', name: 'X', items: [] });
       this.chips.innerHTML = this.topics.map(t => `<button class="chip" data-id="${t.id}">${UI.esc(t.name)}</button>`).join('');
       this.select(this.topics.some(t => t.id === this.current) ? this.current : this.topics[0].id);
@@ -49,9 +51,13 @@ const News = {
     localStorage.setItem('xmu:news', id);
     this.chips.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c.dataset.id === id));
     if (id === 'x') return this.renderX();
-    const items = this.topics.find(t => t.id === id)?.items || [];
+    // Solo noticias de los últimos 2 días, lo más nuevo arriba.
+    const items = (this.topics.find(t => t.id === id)?.items || [])
+      .filter(n => Date.now() - new Date(n.date) < 48 * 3600e3)
+      .sort((a, b) => new Date(b.date) - new Date(a.date));
     this.el.innerHTML = `
       ${'speechSynthesis' in window ? '<button class="cta" data-read><span>▶</span> Escuchar titulares</button>' : ''}
+      <p class="updated">Actualizado ${this.ago(this.updated)}</p>
       <ol class="list news">${items.map(n => `
         <li class="row" data-link="${UI.esc(n.link)}">
           <div class="meta"><strong>${UI.esc(n.title)}</strong><span>${UI.esc(n.source)} · ${this.ago(n.date)}</span></div>
