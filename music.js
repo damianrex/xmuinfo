@@ -172,9 +172,17 @@ const MusicPlayer = {
     const s = songs[index];
     if (!s) return;
     if (!s.yt) {
-      // Todavía sin video encontrado: lo abrimos en YT Music.
-      window.location.href = `https://music.youtube.com/search?q=${encodeURIComponent(`${s.title} ${s.artist}`)}`;
-      return;
+      // Buscamos el video con la clave (si hay) y suena acá mismo.
+      if (!YTKey.get()) {
+        Search.input.value = `${s.title} ${s.artist}`;
+        window.scrollTo(0, 0);
+        return Search.run(Search.input.value);
+      }
+      try {
+        const [hit] = await ytSearch(`${s.title} ${s.artist}`, 1);
+        if (!hit) return alertBox('No encontré ese tema en YouTube.');
+        s.yt = hit.yt;
+      } catch { return alertBox('No se pudo buscar ese tema.'); }
     }
     this.list = songs.filter(x => x.yt);
     this.i = this.list.indexOf(s);

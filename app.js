@@ -118,6 +118,7 @@ if ('mediaSession' in navigator) {
 }
 
 Music.init();
+Search.init();
 Podcasts.init();
 Radio.init();
 News.init();

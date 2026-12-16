@@ -225,3 +225,10 @@ h2 { font-size: 20px; font-weight: 700; margin: 26px 0 10px; letter-spacing: -0.
 .list-form p { color: var(--muted); font-size: 14px; line-height: 1.4; }
 .list-form .search { user-select: text; }
 .link { background: none; border: 0; color: var(--muted); font: inherit; font-size: 14px; text-decoration: underline; padding: 12px 0 0; cursor: pointer; }
+
+/* Buscador */
+.search-form { margin-bottom: 16px; }
+#search-results[hidden], #music-list[hidden] { display: none; }
+.row img.wide { width: 80px; height: 45px; border-radius: 8px; }
+.warn { color: var(--accent) !important; }
+.list-form a { color: var(--text); }

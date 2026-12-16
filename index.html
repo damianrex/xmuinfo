@@ -22,6 +22,10 @@
 
   <main>
     <section class="view active" id="view-musica" data-title="Música">
+      <form id="music-search" class="search-form" role="search">
+        <input class="search" type="search" placeholder="Buscar canción o artista" autocomplete="off" enterkeyhint="search">
+      </form>
+      <div id="search-results" hidden></div>
       <div class="chips" id="music-styles"></div>
       <div id="music-list"></div>
     </section>
@@ -78,6 +82,7 @@
 
   <script src="api.js"></script>
   <script src="music.js"></script>
+  <script src="search.js"></script>
   <script src="podcasts.js"></script>
   <script src="radio.js"></script>
   <script src="news.js"></script>
