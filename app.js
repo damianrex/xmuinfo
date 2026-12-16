@@ -60,9 +60,22 @@ const Player = {
 
   setPlaying(on) { playerEl.classList.toggle('playing', on); },
 
-  play({ src, title: t, subtitle = '', artwork, startAt = 0, onTime = null, live = false }) {
+  live: false,
+  onPrev: null,
+  onNext: null,
+  retries: 0,
+
+  // live: radio en vivo. onPrev/onNext: cambiar de emisora con ⏮ ⏭ (y desde el auto).
+  play({ src, title: t, subtitle = '', artwork, startAt = 0, onTime = null, live = false, onPrev = null, onNext = null }) {
+    this.live = live;
+    this.onPrev = onPrev;
+    this.onNext = onNext;
+    this.retries = 0;
+    this.current = { src, title: t, subtitle, artwork };
     playerEl.classList.toggle('live', live);
-    backBtn.textContent = '-15'; fwdBtn.textContent = '+30';
+    playerEl.classList.toggle('can-skip', !live || !!(onPrev || onNext));
+    backBtn.textContent = live ? '⏮' : '-15';
+    fwdBtn.textContent = live ? '⏭' : '+30';
     this.onTime = onTime;
     audio.src = src;
     this.setNowPlaying(t, subtitle, artwork);
@@ -74,14 +87,35 @@ const Player = {
   toggle() {
     audio.paused ? audio.play() : audio.pause();
   },
-  back() { audio.currentTime = Math.max(0, audio.currentTime - 15); },
-  fwd() { audio.currentTime += 30; }
+  back() { this.live ? this.onPrev?.() : (audio.currentTime = Math.max(0, audio.currentTime - 15)); },
+  fwd() { this.live ? this.onNext?.() : (audio.currentTime += 30); },
+
+  // Reconecta sola si la radio se corta (túneles, zonas sin señal).
+  reconnect() {
+    if (!this.live || !this.current || this.retries >= 8) return;
+    this.retries++;
+    document.getElementById('np-sub').textContent = 'Sin señal, reconectando…';
+    setTimeout(() => {
+      if (!this.live) return;
+      audio.src = this.current.src;
+      audio.play().then(() => {
+        this.retries = 0;
+        document.getElementById('np-sub').textContent = this.current.subtitle;
+      }).catch(() => this.reconnect());
+    }, Math.min(2000 * this.retries, 10000));
+  }
 };
 
 document.getElementById('play-btn').addEventListener('click', () => Player.toggle());
 backBtn.addEventListener('click', () => Player.back());
 fwdBtn.addEventListener('click', () => Player.fwd());
 audio.addEventListener('play', () => Player.setPlaying(true));
+audio.addEventListener('error', () => Player.reconnect());
+let stallTimer;
+audio.addEventListener('stalled', () => { clearTimeout(stallTimer); stallTimer = setTimeout(() => { if (Player.live && audio.readyState < 3) Player.reconnect(); }, 6000); });
+audio.addEventListener('playing', () => clearTimeout(stallTimer));
+// Algunas radios cortan la conexión de vez en cuando: si "termina", volvemos a conectar.
+audio.addEventListener('ended', () => { if (Player.live) Player.reconnect(); });
 audio.addEventListener('pause', () => Player.setPlaying(false));
 
 let lastSave = 0;
@@ -99,6 +133,8 @@ if ('mediaSession' in navigator) {
   const set = (a, fn) => { try { navigator.mediaSession.setActionHandler(a, fn); } catch {} };
   set('seekbackward', () => Player.back());
   set('seekforward', () => Player.fwd());
+  set('previoustrack', () => Player.back());
+  set('nexttrack', () => Player.fwd());
 }
 
 Podcasts.init();

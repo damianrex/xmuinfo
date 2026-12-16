@@ -215,10 +215,12 @@ const Radio = {
     const g = this.genre();
     const favs = Favs.all();
     const picks = this.query ? [] : g.picks;
+    const last = JSON.parse(localStorage.getItem('xmu:last') || 'null');
     const first = picks[0] || this.more[0];
     const moreTitle = this.query ? 'Resultados' : g.country ? 'Más escuchadas de Argentina' : picks.length ? 'Más radios' : `Radios de ${g.name.toLowerCase()}`;
     this.el.innerHTML = `
-      ${!this.query && first ? `<button class="cta" data-st="${first.id}"><span>▶</span> Poner ${UI.esc(g.name.toLowerCase())}</button>` : ''}
+      ${!this.query && g.id === 'mejores' && last ? `<button class="cta" data-last><span>▶</span> Seguir con ${UI.esc(last.name)}</button>`
+        : !this.query && first ? `<button class="cta" data-st="${first.id}"><span>▶</span> Poner ${UI.esc(g.name.toLowerCase())}</button>` : ''}
       ${!this.query && g.id === 'mejores' && favs.length ? `<h2>Tus favoritas</h2><ol class="list">${favs.map(s => this.row(s)).join('')}</ol>` : ''}
       ${picks.some(p => p.noAds) ? `<h2>Sin anuncios</h2><ol class="list">${picks.filter(p => p.noAds).map(s => this.row(s)).join('')}</ol>` : ''}
       ${picks.some(p => !p.noAds) ? `<h2>Destacadas</h2><ol class="list">${picks.filter(p => !p.noAds).map(s => this.row(s)).join('')}</ol>` : ''}
@@ -233,11 +235,34 @@ const Radio = {
   onClick(e) {
     const fav = e.target.closest('[data-fav]');
     if (fav) { Favs.toggle(this.find(fav.dataset.fav)); return this.render(false); }
+    if (e.target.closest('[data-last]')) return this.play(JSON.parse(localStorage.getItem('xmu:last')));
     const row = e.target.closest('[data-st]');
     if (!row) return;
     const s = this.find(row.dataset.st);
     if (!s) return;
-    Player.play({ src: s.url, title: s.name, subtitle: s.desc || 'Radio en vivo', artwork: s.logo, live: true });
+    this.play(s);
+  },
+
+  // Lista actual para pasar de emisora con ⏮ ⏭
+  playlist() {
+    const g = this.genre();
+    const list = [...(this.query ? [] : g.picks), ...this.more];
+    return list.length ? list : Favs.all();
+  },
+
+  play(s) {
+    this.playing = s;
+    localStorage.setItem('xmu:last', JSON.stringify(s));
+    const step = d => {
+      const list = this.playlist();
+      const i = list.findIndex(x => x.id === this.playing.id);
+      const next = list[(i + d + list.length) % list.length];
+      if (next) this.play(next);
+    };
+    Player.play({
+      src: s.url, title: s.name, subtitle: s.desc || 'Radio en vivo', artwork: s.logo, live: true,
+      onPrev: () => step(-1), onNext: () => step(1)
+    });
     if (!s.noAds) fetch(`${RADIO_SERVERS[0]}/json/url/${s.id}`).catch(() => {});
   }
 };
