@@ -22,21 +22,13 @@
 
   <main>
     <section class="view active" id="view-musica" data-title="Música">
-      <p class="lead">Lo más escuchado en Argentina, a un toque.</p>
-      <div class="placeholder">
-        <span class="dot"></span>
-        <p>Top canciones de Argentina.<br>Se abren en YouTube Music con tu Premium.</p>
-        <small>Llega en el paso 2</small>
-      </div>
+      <div class="chips" id="music-styles"></div>
+      <div id="music-list"></div>
     </section>
 
     <section class="view" id="view-podcasts" data-title="Podcasts">
-      <p class="lead">Podcasts populares, y seguís donde lo dejaste.</p>
-      <div class="placeholder">
-        <span class="dot"></span>
-        <p>Ranking de podcasts de Argentina<br>para escuchar acá mismo.</p>
-        <small>Llega en el paso 2</small>
-      </div>
+      <div class="chips" id="podcast-cats"></div>
+      <div id="podcast-list"></div>
     </section>
 
     <section class="view" id="view-radio" data-title="Radio">
@@ -59,14 +51,17 @@
   </main>
 
   <div class="player" id="player" hidden>
+    <div class="art" id="art"><img id="np-img" alt=""><div id="yt-box"><div id="yt"></div></div></div>
     <div class="now">
       <strong id="np-title">Nada sonando</strong>
       <span id="np-sub"></span>
     </div>
+    <button class="skip" id="back-btn" aria-label="Atrás">-15</button>
     <button class="play" id="play-btn" aria-label="Reproducir o pausar">
       <svg viewBox="0 0 24 24" class="i-play"><path d="M8 5v14l11-7z"/></svg>
       <svg viewBox="0 0 24 24" class="i-pause"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
     </button>
+    <button class="skip" id="fwd-btn" aria-label="Adelante">+30</button>
     <audio id="audio" preload="none"></audio>
   </div>
 
@@ -89,6 +84,9 @@
     </button>
   </nav>
 
+  <script src="api.js"></script>
+  <script src="music.js"></script>
+  <script src="podcasts.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
