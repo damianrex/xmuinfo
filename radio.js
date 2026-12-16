@@ -135,6 +135,41 @@ const GENRES = [
   ]}
 ];
 
+// Qué canción está sonando (solo en radios que lo publican abiertamente).
+const NowPlaying = {
+  timer: null,
+  stop() { clearInterval(this.timer); this.timer = null; this.last = ''; },
+  start(s) {
+    this.stop();
+    let fetcher = null;
+    if (s.id.startsWith('soma-')) {
+      const ch = s.id.slice(5);
+      fetcher = async () => {
+        const d = await (await fetch(`https://somafm.com/songs/${ch}.json`, { cache: 'no-store' })).json();
+        const x = d.songs?.[0];
+        return x && { title: x.title, artist: x.artist };
+      };
+    } else if (s.id === 'kexp') {
+      fetcher = async () => {
+        const d = await (await fetch('https://api.kexp.org/v2/plays/?limit=1', { cache: 'no-store' })).json();
+        const x = d.results?.[0];
+        return x?.play_type === 'trackplay' ? { title: x.song, artist: x.artist, art: x.image_uri } : null;
+      };
+    }
+    if (!fetcher) return;
+    const tick = async () => {
+      if (Player.current?.src !== s.url) return this.stop();
+      try {
+        const song = await fetcher();
+        const key = song ? `${song.title}|${song.artist}` : '';
+        if (song && key !== this.last) { this.last = key; Player.setSong(song, s); }
+      } catch {}
+    };
+    tick();
+    this.timer = setInterval(tick, 20000);
+  }
+};
+
 const Radio = {
   el: document.getElementById('radio-list'),
   chips: document.getElementById('radio-genres'),
@@ -221,6 +256,10 @@ const Radio = {
     this.el.innerHTML = `
       ${!this.query && g.id === 'mejores' && last ? `<button class="cta" data-last><span>▶</span> Seguir con ${UI.esc(last.name)}</button>`
         : !this.query && first ? `<button class="cta" data-st="${first.id}"><span>▶</span> Poner ${UI.esc(g.name.toLowerCase())}</button>` : ''}
+      ${!this.query && g.id === 'mejores' && Saved.all().length ? `<h2>Tus canciones</h2><ol class="list">${Saved.all().slice(0, 10).map((x, i) => `
+        <li class="row" data-song="${i}"><span class="xlogo">♥</span>
+          <div class="meta"><strong>${UI.esc(x.title)}</strong><span>${UI.esc(x.artist)} · ${UI.esc(x.station)}</span></div>
+          <button class="fav on" data-unsave="${i}" aria-label="Quitar">✕</button></li>`).join('')}</ol>` : ''}
       ${!this.query && g.id === 'mejores' && favs.length ? `<h2>Tus favoritas</h2><ol class="list">${favs.map(s => this.row(s)).join('')}</ol>` : ''}
       ${picks.some(p => p.noAds) ? `<h2>Sin anuncios</h2><ol class="list">${picks.filter(p => p.noAds).map(s => this.row(s)).join('')}</ol>` : ''}
       ${picks.some(p => !p.noAds) ? `<h2>Destacadas</h2><ol class="list">${picks.filter(p => !p.noAds).map(s => this.row(s)).join('')}</ol>` : ''}
@@ -235,6 +274,10 @@ const Radio = {
   onClick(e) {
     const fav = e.target.closest('[data-fav]');
     if (fav) { Favs.toggle(this.find(fav.dataset.fav)); return this.render(false); }
+    const un = e.target.closest('[data-unsave]');
+    if (un) { Saved.remove(Number(un.dataset.unsave)); return this.render(false); }
+    const song = e.target.closest('[data-song]');
+    if (song) { window.location.href = Saved.ytm(Saved.all()[Number(song.dataset.song)]); return; }
     if (e.target.closest('[data-last]')) return this.play(JSON.parse(localStorage.getItem('xmu:last')));
     const row = e.target.closest('[data-st]');
     if (!row) return;
@@ -263,6 +306,7 @@ const Radio = {
       src: s.url, title: s.name, subtitle: s.desc || 'Radio en vivo', artwork: s.logo, live: true,
       onPrev: () => step(-1), onNext: () => step(1)
     });
+    NowPlaying.start(s);
     if (!s.noAds) fetch(`${RADIO_SERVERS[0]}/json/url/${s.id}`).catch(() => {});
   }
 };

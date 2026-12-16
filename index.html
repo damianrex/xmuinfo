@@ -48,6 +48,7 @@
       <strong id="np-title">Nada sonando</strong>
       <span id="np-sub"></span>
     </div>
+    <button class="save" id="save-btn" aria-label="Guardar canción">♥</button>
     <button class="skip" id="back-btn" aria-label="Atrás">-15</button>
     <button class="play" id="play-btn" aria-label="Reproducir o pausar">
       <svg viewBox="0 0 24 24" class="i-play"><path d="M8 5v14l11-7z"/></svg>
@@ -55,6 +56,28 @@
     </button>
     <button class="skip" id="fwd-btn" aria-label="Adelante">+30</button>
     <audio id="audio" preload="none"></audio>
+  </div>
+
+  <div class="car" id="car" hidden>
+    <button class="car-close" id="car-close" aria-label="Cerrar">⌄</button>
+    <img id="car-img" alt="">
+    <div class="car-info">
+      <strong id="car-title">Nada sonando</strong>
+      <span id="car-sub"></span>
+    </div>
+    <div class="car-controls">
+      <button class="car-skip" id="car-back" aria-label="Anterior">⏮</button>
+      <button class="car-play" id="car-play" aria-label="Reproducir o pausar">
+        <svg viewBox="0 0 24 24" class="i-play"><path d="M8 5v14l11-7z"/></svg>
+        <svg viewBox="0 0 24 24" class="i-pause"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
+      </button>
+      <button class="car-skip" id="car-fwd" aria-label="Siguiente">⏭</button>
+    </div>
+    <div class="car-song">
+      <button class="car-save" id="car-save">♥ Guardar canción</button>
+      <button class="car-ytm" id="car-ytm">Abrir en YT Music</button>
+    </div>
+    <button class="car-speed" id="car-speed" aria-label="Velocidad">1×</button>
   </div>
 
   <nav class="tabs" role="tablist">

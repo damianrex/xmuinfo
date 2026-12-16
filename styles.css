@@ -241,3 +241,37 @@ h2 { font-size: 20px; font-weight: 700; margin: 26px 0 10px; letter-spacing: -0.
 .top h1 { color: var(--accent); }
 .player { border-color: rgba(255, 138, 0, .35); }
 .updated { color: var(--muted); font-size: 13px; margin: 12px 0 0; }
+
+/* Modo auto */
+.player .now, .player .art { cursor: pointer; }
+.car {
+  position: fixed; inset: 0; z-index: 40; background: var(--bg);
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  padding: calc(env(safe-area-inset-top) + 12px) 28px calc(env(safe-area-inset-bottom) + 28px);
+  animation: up .2s ease;
+}
+.car[hidden] { display: none; }
+@keyframes up { from { transform: translateY(30px); opacity: 0; } to { transform: none; opacity: 1; } }
+.car-close { align-self: stretch; height: 48px; border: 0; background: none; color: var(--muted); font-size: 34px; line-height: 1; cursor: pointer; }
+#car-img { width: min(72vw, 42vh); aspect-ratio: 1; border-radius: 28px; object-fit: cover; background: var(--surface); box-shadow: 0 20px 60px rgba(255, 138, 0, .18); }
+.car-info { text-align: center; display: grid; gap: 8px; width: 100%; }
+.car-info strong { font-size: 28px; line-height: 1.15; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.car-info span { font-size: 18px; color: var(--muted); }
+.car-controls { display: flex; align-items: center; justify-content: center; gap: 28px; width: 100%; }
+.car-play { width: 116px; height: 116px; border-radius: 50%; border: 0; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; cursor: pointer; }
+.car-play svg { width: 52px; height: 52px; fill: currentColor; }
+.car-play .i-pause, .car.playing .car-play .i-play { display: none; }
+.car.playing .car-play .i-pause { display: block; }
+.car-skip { width: 84px; height: 84px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--text); font-size: 30px; cursor: pointer; }
+.car.live:not(.can-skip) .car-skip { visibility: hidden; }
+.car-speed { height: 44px; padding: 0 20px; border-radius: 22px; border: 1px solid var(--line); background: none; color: var(--text); font: inherit; font-weight: 700; cursor: pointer; }
+.car.live .car-speed { visibility: hidden; }
+
+/* Guardar canción */
+.save { display: none; width: 40px; height: 48px; border: 0; background: none; color: var(--accent); font-size: 22px; cursor: pointer; flex: none; }
+.player.has-song .save { display: block; }
+.car-song { display: none; gap: 10px; width: 100%; }
+.car.has-song .car-song { display: grid; grid-template-columns: 1fr 1fr; }
+.car-save, .car-ytm { height: 56px; border-radius: 16px; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+.car-save { border: 0; background: var(--accent); color: var(--accent-ink); }
+.car-ytm { border: 1px solid var(--line); background: var(--surface); color: var(--text); }
