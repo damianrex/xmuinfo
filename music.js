@@ -2,7 +2,8 @@
 // Los datos los arma scripts/update-music.mjs (GitHub Actions) en data/music.json.
 
 const STYLES = [
-  { id: '', name: 'Todo' },
+  { id: '', name: 'Argentina' },
+  { id: 'mundo', name: 'Mundo' },
   { id: 'latina', name: 'Latina' },
   { id: 'pop', name: 'Pop' },
   { id: 'rock', name: 'Rock' },
@@ -69,7 +70,9 @@ const Music = {
     this.chips.querySelector('.chip.active')?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
 
     // "Todo" = top de Argentina; un estilo = ese estilo en Argentina y el mundo.
-    const pool = id ? this.songs.filter(s => s.style === id) : this.songs.filter(s => s.charts.ar).sort((a, b) => a.charts.ar - b.charts.ar);
+    const pool = id === 'mundo' ? this.songs.filter(s => Object.keys(s.charts).length >= 4)
+      : id ? this.songs.filter(s => s.style === id)
+      : this.songs.filter(s => s.charts.ar).sort((a, b) => a.charts.ar - b.charts.ar);
     const cutoff = Date.now() - NEW_DAYS * 864e5;
     // Variedad: máximo 2 temas nuevos por artista.
     const per = {};
@@ -78,7 +81,7 @@ const Music = {
       .slice(0, 15);
     const top = pool.filter(s => !fresh.includes(s)).slice(0, 50);
     this.view = { fresh, top };
-    const name = STYLES.find(s => s.id === id)?.name || 'Todo';
+    const name = STYLES.find(s => s.id === id)?.name || 'Argentina';
 
     if (!pool.length) {
       this.el.innerHTML = '<div class="placeholder"><span class="dot"></span><p>Todavía no hay temas de este estilo en los rankings.</p></div>';
@@ -87,8 +90,8 @@ const Music = {
     const pl = Playlists.get(id);
     this.el.innerHTML = `
       ${pl ? `<div class="actions">
-        <button class="cta" data-play-list><span>▶</span> Escuchar ${id ? UI.esc(name) : 'todo'}</button>
-        <button class="ghost" data-send-list title="Para escuchar con la pantalla apagada">Abrir en YT Music</button>
+        <button class="cta" data-play-list><span>▶</span> Escuchar ${UI.esc(name)}</button>
+        <button class="ghost" data-send-list title="Para escuchar con la pantalla apagada">Pantalla apagada</button>
       </div>
       <button class="link" data-edit-list>Cambiar lista de ${UI.esc(name)}</button>`
       : this.listForm(name)}
@@ -119,7 +122,7 @@ const Music = {
 
   onClick(e) {
     const pl = Playlists.get(this.current);
-    const name = STYLES.find(s => s.id === this.current)?.name || 'Todo';
+    const name = STYLES.find(s => s.id === this.current)?.name || 'Argentina';
     if (e.target.closest('[data-play-list]')) return MusicPlayer.startPlaylist(pl);
     if (e.target.closest('[data-send-list]')) {
       MusicPlayer.pause();
