@@ -119,6 +119,8 @@ if ('mediaSession' in navigator) {
 
 Music.init();
 Podcasts.init();
+Radio.init();
+News.init();
 show(location.hash.slice(1) || localStorage.getItem('xmu:tab') || 'musica');
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');

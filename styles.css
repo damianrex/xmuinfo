@@ -196,3 +196,25 @@ h2 { font-size: 20px; font-weight: 700; margin: 26px 0 10px; letter-spacing: -0.
   position: fixed; left: 20px; right: 20px; top: calc(env(safe-area-inset-top) + 16px); z-index: 50;
   background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; font-size: 15px;
 }
+
+/* Radio */
+.search {
+  width: 100%; height: 52px; border-radius: 14px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--text); font: inherit; font-size: 17px; padding: 0 16px; margin-bottom: 4px;
+  -webkit-appearance: none; user-select: text;
+}
+.search::placeholder { color: var(--muted); }
+.logo {
+  width: 56px; height: 56px; border-radius: 12px; flex: none; position: relative; overflow: hidden;
+  background: var(--surface); display: grid; place-items: center;
+}
+.logo b { color: var(--muted); font-size: 16px; }
+.logo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #fff; border-radius: 0; }
+.fav { width: 48px; height: 48px; border: 0; background: none; color: var(--muted); font-size: 24px; cursor: pointer; flex: none; }
+.fav.on { color: var(--accent); }
+.player.live .now span::before { content: '● '; color: var(--accent); }
+
+/* Noticias */
+.news { margin-top: 10px; }
+.news .row { min-height: 84px; }
+.news .meta strong { white-space: normal; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; font-size: 17px; line-height: 1.3; }

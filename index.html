@@ -32,21 +32,13 @@
     </section>
 
     <section class="view" id="view-radio" data-title="Radio">
-      <p class="lead">Radios de Argentina en vivo.</p>
-      <div class="placeholder">
-        <span class="dot"></span>
-        <p>Buscador de radios y tus favoritas<br>con botones grandes.</p>
-        <small>Llega en el paso 3</small>
-      </div>
+      <input class="search" id="radio-search" type="search" placeholder="Buscar radio (ej: Mitre, Metro, Aspen)" autocomplete="off">
+      <div id="radio-list"></div>
     </section>
 
     <section class="view" id="view-noticias" data-title="Noticias">
-      <p class="lead">Lo último en IA y tecnología.</p>
-      <div class="placeholder">
-        <span class="dot"></span>
-        <p>Titulares recientes de IA<br>de varias fuentes.</p>
-        <small>Llega en el paso 4</small>
-      </div>
+      <div class="chips" id="news-topics"></div>
+      <div id="news-list"></div>
     </section>
   </main>
 
@@ -87,6 +79,8 @@
   <script src="api.js"></script>
   <script src="music.js"></script>
   <script src="podcasts.js"></script>
+  <script src="radio.js"></script>
+  <script src="news.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
