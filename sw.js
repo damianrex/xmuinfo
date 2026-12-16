@@ -1,5 +1,5 @@
 // Guarda la app para que abra rápido y sin señal. Subir VERSION en cada cambio.
-const VERSION = 'xmu-v17';
+const VERSION = 'xmu-v18';
 const SHELL = [
   './', 'index.html', 'styles.css', 'api.js', 'podcasts.js', 'radio.js', 'news.js', 'app.js', 'manifest.webmanifest',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'

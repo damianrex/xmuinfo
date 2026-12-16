@@ -241,7 +241,7 @@ const Radio = {
     const fav = Favs.has(s.id);
     return `<li class="row station" data-st="${s.id}">
       <span class="logo">${s.logo ? `<img src="${UI.esc(s.logo)}" alt="" loading="lazy" onerror="this.remove()">` : ''}<b>${UI.esc(s.name.slice(0, 2).toUpperCase())}</b></span>
-      <div class="meta"><strong>${UI.esc(s.name)}</strong><span>${s.noAds ? '<em class="tag">SIN ANUNCIOS</em> ' : ''}${UI.esc(s.desc || '')}</span></div>
+      <div class="meta"><strong>${UI.esc(s.name)}</strong><span>${s.noAds ? '<em class="tag">SIN ANUNCIOS</em> ' : ''}${s.id.startsWith('soma-') || s.id === 'kexp' ? '<em class="tag">♪ CANCIÓN</em> ' : ''}${UI.esc(s.desc || '')}</span></div>
       <button class="fav ${fav ? 'on' : ''}" data-fav="${s.id}" aria-label="Favorita">${fav ? '★' : '☆'}</button>
     </li>`;
   },
@@ -257,8 +257,8 @@ const Radio = {
       ${!this.query && g.id === 'mejores' && last ? `<button class="cta" data-last><span>▶</span> Seguir con ${UI.esc(last.name)}</button>`
         : !this.query && first ? `<button class="cta" data-st="${first.id}"><span>▶</span> Poner ${UI.esc(g.name.toLowerCase())}</button>` : ''}
       ${!this.query && g.id === 'mejores' && Saved.all().length ? `<h2>Tus canciones</h2><ol class="list">${Saved.all().slice(0, 10).map((x, i) => `
-        <li class="row" data-song="${i}"><span class="xlogo">♥</span>
-          <div class="meta"><strong>${UI.esc(x.title)}</strong><span>${UI.esc(x.artist)} · ${UI.esc(x.station)}</span></div>
+        <li class="row"><span class="xlogo">♥</span>
+          <a class="meta song-link" href="${UI.esc(Saved.ytm(x))}" target="_blank" rel="noopener"><strong>${UI.esc(x.title)}</strong><span>${UI.esc(x.artist)} · Buscar en YT Music ↗</span></a>
           <button class="fav on" data-unsave="${i}" aria-label="Quitar">✕</button></li>`).join('')}</ol>` : ''}
       ${!this.query && g.id === 'mejores' && favs.length ? `<h2>Tus favoritas</h2><ol class="list">${favs.map(s => this.row(s)).join('')}</ol>` : ''}
       ${picks.some(p => p.noAds) ? `<h2>Sin anuncios</h2><ol class="list">${picks.filter(p => p.noAds).map(s => this.row(s)).join('')}</ol>` : ''}
@@ -276,8 +276,6 @@ const Radio = {
     if (fav) { Favs.toggle(this.find(fav.dataset.fav)); return this.render(false); }
     const un = e.target.closest('[data-unsave]');
     if (un) { Saved.remove(Number(un.dataset.unsave)); return this.render(false); }
-    const song = e.target.closest('[data-song]');
-    if (song) { window.location.href = Saved.ytm(Saved.all()[Number(song.dataset.song)]); return; }
     if (e.target.closest('[data-last]')) return this.play(JSON.parse(localStorage.getItem('xmu:last')));
     const row = e.target.closest('[data-st]');
     if (!row) return;

@@ -69,6 +69,7 @@ const Player = {
   // Canción que suena en una radio (cuando la radio lo publica)
   setSong(song, station) {
     this.song = { title: song.title, artist: song.artist, station: station.name };
+    document.getElementById('car-ytm').href = Saved.ytm(this.song);
     document.getElementById('car').classList.add('has-song');
     playerEl.classList.add('has-song');
     this.setNowPlaying(song.title, `${song.artist} · ${station.name}`, song.art || station.logo || '');
@@ -177,7 +178,6 @@ const saveSong = () => {
 };
 document.getElementById('car-save').addEventListener('click', saveSong);
 document.getElementById('save-btn').addEventListener('click', saveSong);
-document.getElementById('car-ytm').addEventListener('click', () => { if (Player.song) window.location.href = Saved.ytm(Player.song); });
 // Temporizador: apaga el audio solo después de X minutos
 const sleepBtn = document.getElementById('car-sleep');
 const SLEEPS = [0, 15, 30, 60, 90];
