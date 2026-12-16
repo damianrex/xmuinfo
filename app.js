@@ -16,6 +16,7 @@ const views = document.querySelectorAll('.view');
 const title = document.getElementById('title');
 
 function show(name) {
+  if (!document.getElementById(`view-${name}`)) name = 'radio';
   tabs.forEach(t => {
     const on = t.dataset.view === name;
     t.classList.toggle('active', on);
@@ -100,10 +101,9 @@ if ('mediaSession' in navigator) {
   set('seekforward', () => Player.fwd());
 }
 
-Music.init();
 Podcasts.init();
 Radio.init();
 News.init();
-show(location.hash.slice(1) || localStorage.getItem('xmu:tab') || 'musica');
+show(location.hash.slice(1) || localStorage.getItem('xmu:tab') || 'radio');
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');

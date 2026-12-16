@@ -83,7 +83,7 @@ body.has-player main { padding-bottom: calc(var(--tabs-h) + var(--player-h) + en
 /* Tabs: big targets for driving */
 .tabs {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
-  display: grid; grid-template-columns: repeat(4, 1fr);
+  display: grid; grid-template-columns: repeat(3, 1fr);
   height: calc(var(--tabs-h) + env(safe-area-inset-bottom));
   padding-bottom: env(safe-area-inset-bottom);
   background: rgba(11, 11, 13, .92);
@@ -235,3 +235,4 @@ h2 { font-size: 20px; font-weight: 700; margin: 26px 0 10px; letter-spacing: -0.
 .tag { font-style: normal; font-size: 10px; font-weight: 800; letter-spacing: .06em; color: var(--accent); }
 .station .meta { gap: 4px; }
 .xlogo { width: 48px; height: 48px; border-radius: 50%; background: var(--surface); display: grid; place-items: center; font-size: 20px; font-weight: 700; flex: none; }
+#radio-search { margin-bottom: 16px; }
