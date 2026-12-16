@@ -34,6 +34,8 @@ tabs.forEach(t => t.addEventListener('click', () => show(t.dataset.view)));
 
 // Reproductor compartido (música, podcasts y radio).
 const audio = document.getElementById('audio');
+// iPhone: que suene aunque el interruptor de silencio esté activado.
+try { if ('audioSession' in navigator) navigator.audioSession.type = 'playback'; } catch {}
 const playerEl = document.getElementById('player');
 const backBtn = document.getElementById('back-btn');
 const fwdBtn = document.getElementById('fwd-btn');
@@ -86,47 +88,63 @@ const Player = {
     this.onPrev = onPrev;
     this.onNext = onNext;
     this.retries = 0;
+    this.everPlayed = false;
     this.song = null;
     document.getElementById('car').classList.remove('has-song');
     playerEl.classList.remove('has-song');
     this.current = { src, title: t, subtitle, artwork };
     playerEl.classList.toggle('live', live);
     playerEl.classList.toggle('can-skip', !live || !!(onPrev || onNext));
-    backBtn.textContent = live ? '⏮' : '-15';
-    fwdBtn.textContent = live ? '⏭' : '+30';
-    document.getElementById('car-back').textContent = backBtn.textContent;
-    document.getElementById('car-fwd').textContent = fwdBtn.textContent;
+    backBtn.innerHTML = live ? '<svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>' : '-15';
+    fwdBtn.innerHTML = live ? '<svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg>' : '+30';
+    document.getElementById('car-back').innerHTML = backBtn.innerHTML;
+    document.getElementById('car-fwd').innerHTML = fwdBtn.innerHTML;
     const car = document.getElementById('car');
     car.classList.toggle('live', live);
     car.classList.toggle('can-skip', !live || !!(onPrev || onNext));
     audio.playbackRate = live ? 1 : Number(localStorage.getItem('xmu:speed') || 1);
     this.onTime = onTime;
+    this.setLoading(true);
     audio.src = src;
     this.setNowPlaying(t, subtitle, artwork);
     this.show();
+    this.lastTime = -1; this.lastMove = Date.now();
     if (startAt) audio.addEventListener('loadedmetadata', () => { audio.currentTime = startAt; }, { once: true });
     audio.play().catch(() => {});
   },
 
   toggle() {
-    audio.paused ? audio.play() : audio.pause();
+    if (!audio.paused) return audio.pause();
+    // En vivo: al volver a darle play, saltamos al momento actual de la radio.
+    if (this.live && this.current) { this.setLoading(true); audio.src = this.current.src; }
+    audio.play().catch(() => {});
+  },
+
+  setLoading(on) {
+    playerEl.classList.toggle('loading', on);
+    document.getElementById('car').classList.toggle('loading', on);
+    if (on) document.getElementById('np-sub').textContent = 'Conectando…';
+    else if (this.current && !this.song) document.getElementById('np-sub').textContent = this.current.subtitle;
   },
   back() { this.live ? this.onPrev?.() : (audio.currentTime = Math.max(0, audio.currentTime - 15)); },
   fwd() { this.live ? this.onNext?.() : (audio.currentTime += 30); },
 
   // Reconecta sola si la radio se corta (túneles, zonas sin señal).
   reconnect() {
-    if (!this.live || !this.current || this.retries >= 8) return;
+    if (!this.live || !this.current) return;
+    // Si la radio no anda después de 3 intentos, pasamos a la siguiente.
+    if (this.retries >= 3) {
+      if (this.onNext && !this.everPlayed) { toast('Esa radio no anda, paso a la siguiente'); return this.onNext(); }
+      if (this.retries >= 8) { document.getElementById('np-sub').textContent = 'Sin señal'; return; }
+    }
     this.retries++;
+    const src = this.current.src;
     document.getElementById('np-sub').textContent = 'Sin señal, reconectando…';
     setTimeout(() => {
-      if (!this.live) return;
-      audio.src = this.current.src;
-      audio.play().then(() => {
-        this.retries = 0;
-        document.getElementById('np-sub').textContent = this.current.subtitle;
-      }).catch(() => this.reconnect());
-    }, Math.min(2000 * this.retries, 10000));
+      if (!this.live || this.current?.src !== src) return;
+      audio.src = src;
+      audio.play().catch(() => this.reconnect());
+    }, Math.min(1500 * this.retries, 8000));
   }
 };
 
@@ -204,14 +222,23 @@ car.addEventListener('touchstart', e => { y0 = e.touches[0].clientY; }, { passiv
 car.addEventListener('touchend', e => { if (y0 !== null && e.changedTouches[0].clientY - y0 > 90) car.hidden = true; y0 = null; });
 backBtn.addEventListener('click', () => Player.back());
 fwdBtn.addEventListener('click', () => Player.fwd());
-audio.addEventListener('play', () => Player.setPlaying(true));
-audio.addEventListener('error', () => Player.reconnect());
-let stallTimer;
-audio.addEventListener('stalled', () => { clearTimeout(stallTimer); stallTimer = setTimeout(() => { if (Player.live && audio.readyState < 3) Player.reconnect(); }, 6000); });
-audio.addEventListener('playing', () => clearTimeout(stallTimer));
+// El botón muestra pausa recién cuando de verdad suena.
+audio.addEventListener('play', () => Player.setLoading(true));
+audio.addEventListener('playing', () => {
+  Player.setLoading(false); Player.setPlaying(true);
+  Player.retries = 0; Player.everPlayed = true;
+});
+audio.addEventListener('waiting', () => Player.setLoading(true));
+audio.addEventListener('error', () => { if (audio.src && audio.src !== location.href) Player.reconnect(); });
+// Vigía: si en vivo no avanza el audio por 15 segundos, reconecta.
+setInterval(() => {
+  if (!Player.live || audio.paused) return;
+  if (audio.currentTime !== Player.lastTime) { Player.lastTime = audio.currentTime; Player.lastMove = Date.now(); return; }
+  if (Date.now() - Player.lastMove > 15000) { Player.lastMove = Date.now(); Player.reconnect(); }
+}, 3000);
 // Algunas radios cortan la conexión de vez en cuando: si "termina", volvemos a conectar.
 audio.addEventListener('ended', () => { if (Player.live) Player.reconnect(); });
-audio.addEventListener('pause', () => Player.setPlaying(false));
+audio.addEventListener('pause', () => { Player.setPlaying(false); Player.setLoading(false); });
 
 let lastSave = 0;
 audio.addEventListener('timeupdate', () => {

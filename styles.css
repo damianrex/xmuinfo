@@ -27,7 +27,7 @@ body {
   position: sticky; top: 0; z-index: 5;
   display: flex; align-items: baseline; justify-content: space-between;
   padding: calc(env(safe-area-inset-top) + 18px) 22px 14px;
-  background: linear-gradient(var(--bg) 75%, transparent);
+  background: var(--bg);
 }
 .top h1 { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; }
 .brand { font-size: 13px; color: var(--muted); letter-spacing: 0.08em; }
@@ -286,3 +286,10 @@ h2 { font-size: 20px; font-weight: 700; margin: 26px 0 10px; letter-spacing: -0.
 .car-hint { display: none; color: var(--muted); font-size: 14px; text-align: center; line-height: 1.4; }
 .car.live:not(.has-song) .car-hint { display: block; }
 .song-link { color: inherit; text-decoration: none; }
+
+/* Íconos y estado "conectando" */
+.skip svg, .car-skip svg { width: 26px; height: 26px; fill: currentColor; }
+.car-skip svg { width: 36px; height: 36px; }
+.skip, .car-skip { display: grid; place-items: center; }
+.player.loading .play, .car.loading .car-play { animation: pulse 1s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .55; } }

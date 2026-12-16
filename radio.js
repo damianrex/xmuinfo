@@ -226,6 +226,8 @@ const Radio = {
     const pickNames = picks.map(p => p.name.toLowerCase());
     const seen = new Set();
     const more = lists.flat()
+      // Solo las que funcionan bien en iPhone: chequeo reciente OK, sin error SSL, formato MP3/AAC.
+      .filter(s => s.lastcheckok === 1 && !s.ssl_error && /^(MP3|AAC|AAC\+)$/i.test(s.codec || ''))
       .sort((a, b) => (b.votes || 0) - (a.votes || 0))
       .filter(s => !pickNames.some(n => s.name.toLowerCase().includes(n)))
       .map(s => this.map(s))
