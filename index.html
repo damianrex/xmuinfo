@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>xmuinfo</title>
+  <meta name="theme-color" content="#0b0b0d">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="xmuinfo">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <h1 id="title">Música</h1>
+    <span class="brand">xmuinfo</span>
+  </header>
+
+  <main>
+    <section class="view active" id="view-musica" data-title="Música">
+      <p class="lead">Lo más escuchado en Argentina, a un toque.</p>
+      <div class="placeholder">
+        <span class="dot"></span>
+        <p>Top canciones de Argentina.<br>Se abren en YouTube Music con tu Premium.</p>
+        <small>Llega en el paso 2</small>
+      </div>
+    </section>
+
+    <section class="view" id="view-podcasts" data-title="Podcasts">
+      <p class="lead">Podcasts populares, y seguís donde lo dejaste.</p>
+      <div class="placeholder">
+        <span class="dot"></span>
+        <p>Ranking de podcasts de Argentina<br>para escuchar acá mismo.</p>
+        <small>Llega en el paso 2</small>
+      </div>
+    </section>
+
+    <section class="view" id="view-radio" data-title="Radio">
+      <p class="lead">Radios de Argentina en vivo.</p>
+      <div class="placeholder">
+        <span class="dot"></span>
+        <p>Buscador de radios y tus favoritas<br>con botones grandes.</p>
+        <small>Llega en el paso 3</small>
+      </div>
+    </section>
+
+    <section class="view" id="view-noticias" data-title="Noticias">
+      <p class="lead">Lo último en IA y tecnología.</p>
+      <div class="placeholder">
+        <span class="dot"></span>
+        <p>Titulares recientes de IA<br>de varias fuentes.</p>
+        <small>Llega en el paso 4</small>
+      </div>
+    </section>
+  </main>
+
+  <div class="player" id="player" hidden>
+    <div class="now">
+      <strong id="np-title">Nada sonando</strong>
+      <span id="np-sub"></span>
+    </div>
+    <button class="play" id="play-btn" aria-label="Reproducir o pausar">
+      <svg viewBox="0 0 24 24" class="i-play"><path d="M8 5v14l11-7z"/></svg>
+      <svg viewBox="0 0 24 24" class="i-pause"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
+    </button>
+    <audio id="audio" preload="none"></audio>
+  </div>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-view="musica" role="tab" aria-selected="true">
+      <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+      <span>Música</span>
+    </button>
+    <button class="tab" data-view="podcasts" role="tab" aria-selected="false">
+      <svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg>
+      <span>Podcasts</span>
+    </button>
+    <button class="tab" data-view="radio" role="tab" aria-selected="false">
+      <svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M7 8l10-5"/><circle cx="15" cy="14.5" r="2.5"/><path d="M6 13h4M6 16h4"/></svg>
+      <span>Radio</span>
+    </button>
+    <button class="tab" data-view="noticias" role="tab" aria-selected="false">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h10M7 17h6"/></svg>
+      <span>Noticias</span>
+    </button>
+  </nav>
+
+  <script src="app.js"></script>
+</body>
+</html>
