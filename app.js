@@ -106,4 +106,21 @@ Radio.init();
 News.init();
 show(location.hash.slice(1) || localStorage.getItem('xmu:tab') || 'radio');
 
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').then(reg => {
+    // Busca versiones nuevas cada 10 minutos y cada vez que volvés a la app.
+    setInterval(() => reg.update(), 10 * 60 * 1000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update(); });
+  });
+  // Cuando llega una versión nueva, recarga sola (si no está sonando nada).
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!reloaded && audio.paused) { reloaded = true; location.reload(); }
+  });
+}
+
+// Al volver a la app, refresca los titulares si pasaron más de 15 minutos.
+let lastNews = Date.now();
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && Date.now() - lastNews > 15 * 60 * 1000) { lastNews = Date.now(); News.init(); }
+});

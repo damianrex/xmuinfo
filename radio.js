@@ -34,6 +34,16 @@ const FIP = (c, name, desc) => st(`fip-${c}`, name, `Francia · ${desc}`, `https
 const KEXP = st('kexp', 'KEXP', 'Seattle · indie y rock, la mejor radio alternativa', 'https://kexp.streamguys1.com/kexp160.aac');
 const NTS1 = st('nts1', 'NTS 1', 'Londres · de todo, en vivo', 'https://stream-relay-geo.ntslive.net/stream');
 const NTS2 = st('nts2', 'NTS 2', 'Londres · electrónica y rarezas', 'https://stream-relay-geo.ntslive.net/stream2');
+const NAC = (n, name, desc) => st(`nac-${n}`, name, `Argentina · ${desc}`, `https://sa.mp3.icecast.magma.edge-access.net/sc_rad${n}`);
+const TRIPLEJ = st('triplej', 'Triple J', 'Australia · radio pública joven: indie, hip-hop y electrónica', 'https://abc.streamguys1.com/live/triplejnsw/icecast.audio');
+const DOUBLEJ = st('doublej', 'Double J', 'Australia · radio pública: rock e indie de siempre', 'https://abc.streamguys1.com/live/doublejnsw/icecast.audio');
+const JAZZ24 = st('jazz24', 'Jazz24', 'EE.UU. · jazz las 24 horas', 'https://knkx-live-a.edge.audiocdn.com/6285_256k');
+const KCRW = st('kcrw', 'KCRW Eclectic 24', 'Los Ángeles · de todo, elegido por DJs', 'https://streams.kcrw.com/e24_mp3');
+const WFMU = st('wfmu', 'WFMU', 'Nueva Jersey · radio libre, de todo y raro', 'https://stream0.wfmu.org/freeform-128k');
+// Con anuncios pero muy buenas para su estilo
+const ads = (id, name, desc, url) => ({ id, name, desc, url, noAds: false });
+const LOS40URBAN = ads('los40urban', 'LOS40 Urban', 'España · reggaetón y urbano', 'https://playerservices.streamtheworld.com/api/livestream-redirect/LOS40_URBAN.mp3');
+const LOS40 = ads('los40', 'LOS40', 'España · los hits del momento', 'https://playerservices.streamtheworld.com/api/livestream-redirect/LOS40.mp3');
 const PLAZA = st('plaza', 'Nightwave Plaza', 'Vaporwave y synth, para la ruta de noche', 'https://radio.plaza.one/mp3');
 
 const GENRES = [
@@ -42,30 +52,41 @@ const GENRES = [
     FIP('fip', 'FIP', 'de todo, la radio más linda de Francia'),
     KEXP,
     FIP('fipnouveautes', 'FIP Nouveautés', 'solo música nueva'),
+    TRIPLEJ,
+    KCRW,
+    NAC(39, 'Nacional Rock', 'radio pública, rock argentino'),
     SOMA('groovesalad', 'Groove Salad', 'chill y downtempo'),
-    NTS1
+    NTS1,
+    WFMU
   ]},
   { id: 'hiphop', name: 'Trap / Hip-Hop', tags: ['trap', 'hip hop', 'rap'], picks: [
     FIP('fiphiphop', 'FIP Hip-Hop', 'rap y hip-hop'),
-    SOMA('fluid', 'Fluid', 'beats e hip-hop instrumental')
+    TRIPLEJ,
+    SOMA('fluid', 'Fluid', 'beats e hip-hop instrumental'),
+    LOS40URBAN
   ]},
-  { id: 'reggaeton', name: 'Reggaetón', tags: ['reggaeton', 'urbano', 'latin urban'], picks: [] },
+  { id: 'reggaeton', name: 'Reggaetón', tags: ['reggaeton', 'urbano', 'latin urban'], picks: [LOS40URBAN] },
   { id: 'rock', name: 'Rock', tags: ['rock', 'classic rock'], picks: [
     RP('rock', 'Radio Paradise Rock', 'EE.UU. · rock clásico y nuevo'),
     FIP('fiprock', 'FIP Rock', 'rock de todas las épocas'),
     KEXP,
+    DOUBLEJ,
     SOMA('seventies', 'Left Coast 70s', 'rock de los 70')
   ]},
-  { id: 'rocknacional', name: 'Rock nacional', tags: ['rock nacional', 'rock argentino', 'rock en español'], picks: [] },
+  { id: 'rocknacional', name: 'Rock nacional', tags: ['rock nacional', 'rock argentino', 'rock en español'], picks: [
+    NAC(39, 'Nacional Rock', 'radio pública, rock argentino')
+  ]},
   { id: 'pop', name: 'Pop', tags: ['pop', 'top 40'], picks: [
     FIP('fippop', 'FIP Pop', 'pop de todo el mundo'),
     FIP('fipnouveautes', 'FIP Nouveautés', 'solo música nueva'),
     SOMA('indiepop', 'Indie Pop Rocks', 'indie y pop alternativo'),
     SOMA('poptron', 'PopTron', 'electropop'),
-    SOMA('u80s', 'Underground 80s', 'pop y new wave de los 80')
+    SOMA('u80s', 'Underground 80s', 'pop y new wave de los 80'),
+    LOS40
   ]},
   { id: 'electronica', name: 'Electrónica', tags: ['electronic', 'house', 'techno'], picks: [
     FIP('fipelectro', 'FIP Electro', 'electrónica'),
+    TRIPLEJ,
     SOMA('beatblender', 'Beat Blender', 'deep house'),
     SOMA('thetrip', 'The Trip', 'progressive y trance'),
     SOMA('dubstep', 'Dub Step Beyond', 'dubstep y bass'),
@@ -89,6 +110,7 @@ const GENRES = [
   ]},
   { id: 'jazz', name: 'Jazz', tags: ['jazz'], picks: [
     FIP('fipjazz', 'FIP Jazz', 'jazz'),
+    JAZZ24,
     SOMA('sonicuniverse', 'Sonic Universe', 'jazz moderno')
   ]},
   { id: 'reggae', name: 'Reggae', tags: ['reggae'], picks: [
@@ -97,12 +119,20 @@ const GENRES = [
   ]},
   { id: 'mundo', name: 'Música del mundo', tags: ['world music'], picks: [
     FIP('fipworld', 'FIP Monde', 'músicas del mundo'),
-    RP('global', 'Radio Paradise Global', 'EE.UU. · de todo el mundo')
+    RP('global', 'Radio Paradise Global', 'EE.UU. · de todo el mundo'),
+    KCRW,
+    WFMU
+  ]},
+  { id: 'folklore', name: 'Folklore', tags: ['folklore', 'folklore argentino'], picks: [
+    NAC(38, 'Nacional Folklórica', 'radio pública, folklore')
   ]},
   { id: 'country', name: 'Country', tags: ['country'], picks: [
     SOMA('bootliquor', 'Boot Liquor', 'americana y country')
   ]},
-  { id: 'argentina', name: 'Argentina', country: 'AR', picks: [] }
+  { id: 'argentina', name: 'Argentina', country: 'AR', picks: [
+    NAC(39, 'Nacional Rock', 'radio pública, rock argentino'),
+    NAC(38, 'Nacional Folklórica', 'radio pública, folklore')
+  ]}
 ];
 
 const Radio = {
@@ -190,7 +220,8 @@ const Radio = {
     this.el.innerHTML = `
       ${!this.query && first ? `<button class="cta" data-st="${first.id}"><span>▶</span> Poner ${UI.esc(g.name.toLowerCase())}</button>` : ''}
       ${!this.query && g.id === 'mejores' && favs.length ? `<h2>Tus favoritas</h2><ol class="list">${favs.map(s => this.row(s)).join('')}</ol>` : ''}
-      ${picks.length ? `<h2>Sin anuncios</h2><ol class="list">${picks.map(s => this.row(s)).join('')}</ol>` : ''}
+      ${picks.some(p => p.noAds) ? `<h2>Sin anuncios</h2><ol class="list">${picks.filter(p => p.noAds).map(s => this.row(s)).join('')}</ol>` : ''}
+      ${picks.some(p => !p.noAds) ? `<h2>Destacadas</h2><ol class="list">${picks.filter(p => !p.noAds).map(s => this.row(s)).join('')}</ol>` : ''}
       ${g.id === 'mejores' && !this.query ? '' : `<h2>${moreTitle}</h2>
       ${loading ? UI.loading() : this.more.length ? `<ol class="list">${this.more.map(s => this.row(s)).join('')}</ol>` : '<p class="lead">No encontré radios.</p>'}`}`;
   },

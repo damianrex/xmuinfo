@@ -4,7 +4,8 @@
   --line: #26262c;
   --text: #f4f4f5;
   --muted: #8b8b94;
-  --accent: #ff4d2e;
+  --accent: #ff8a00;
+  --accent-ink: #1a0f00;
   --tabs-h: 78px;
   --player-h: 76px;
   color-scheme: dark;
@@ -72,7 +73,7 @@ body.has-player main { padding-bottom: calc(var(--tabs-h) + var(--player-h) + en
 .now span { font-size: 14px; color: var(--muted); }
 .play {
   width: 58px; height: 58px; border-radius: 50%; border: 0;
-  background: var(--text); color: var(--bg);
+  background: var(--accent); color: var(--accent-ink);
   display: grid; place-items: center; cursor: pointer;
 }
 .play svg { width: 28px; height: 28px; fill: currentColor; }
@@ -96,7 +97,7 @@ body.has-player main { padding-bottom: calc(var(--tabs-h) + var(--player-h) + en
   font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
 }
 .tab svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.tab.active { color: var(--text); }
+.tab.active { color: var(--accent); }
 .tab.active svg { stroke: var(--accent); }
 
 /* Chips de estilos / categorías */
@@ -111,13 +112,13 @@ body.has-player main { padding-bottom: calc(var(--tabs-h) + var(--player-h) + en
   border: 1px solid var(--line); background: none; color: var(--text);
   font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
 }
-.chip.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+.chip.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 
 h2 { font-size: 20px; font-weight: 700; margin: 26px 0 10px; letter-spacing: -0.01em; }
 
 .cta {
   width: 100%; height: 64px; border-radius: 18px; border: 0;
-  background: var(--accent); color: #fff; font: inherit; font-size: 18px; font-weight: 700;
+  background: var(--accent); color: var(--accent-ink); font: inherit; font-size: 18px; font-weight: 700;
   display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer;
 }
 .cta.small { width: auto; height: 48px; padding: 0 24px; font-size: 16px; }
@@ -236,3 +237,5 @@ h2 { font-size: 20px; font-weight: 700; margin: 26px 0 10px; letter-spacing: -0.
 .station .meta { gap: 4px; }
 .xlogo { width: 48px; height: 48px; border-radius: 50%; background: var(--surface); display: grid; place-items: center; font-size: 20px; font-weight: 700; flex: none; }
 #radio-search { margin-bottom: 16px; }
+.top h1 { color: var(--accent); }
+.player { border-color: rgba(255, 138, 0, .35); }
