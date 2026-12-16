@@ -13,7 +13,13 @@ const CATEGORIES = [
   { id: 1533, name: 'Ciencia' },
   { id: 1512, name: 'Salud' },
   { id: 1304, name: 'Educación' },
-  { id: 1310, name: 'Música' }
+  { id: 1310, name: 'Música' },
+  { id: 1309, name: 'Cine y TV' },
+  { id: 1483, name: 'Ficción' },
+  { id: 1502, name: 'Ocio' },
+  { id: 1301, name: 'Arte' },
+  { id: 1305, name: 'Infantil' },
+  { id: 1314, name: 'Espiritualidad' }
 ];
 
 const Progress = {
@@ -30,6 +36,14 @@ const Podcasts = {
   shows: [],
 
   init() {
+    const form = document.getElementById('podcast-search');
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const q = form.q.value.trim();
+      form.q.blur();
+      q ? this.search(q) : this.select(this.current);
+    });
+    form.q.addEventListener('input', () => { if (!form.q.value) this.select(this.current); });
     this.chips.innerHTML = CATEGORIES.map(c =>
       `<button class="chip" data-id="${c.id}">${c.name}</button>`).join('');
     this.chips.addEventListener('click', e => {
@@ -70,6 +84,25 @@ const Podcasts = {
           </button>`).join('')}</div>`;
     } catch {
       this.el.innerHTML = UI.error('No se pudieron cargar los podcasts.', () => this.select(id));
+    }
+  },
+
+  async search(q) {
+    this.chips.hidden = true;
+    this.el.innerHTML = UI.loading();
+    try {
+      this.shows = await API.searchPodcasts(q);
+      this.el.innerHTML = this.shows.length ? `
+        <button class="back" data-back>‹ Volver a categorías</button>
+        <div class="grid">${this.shows.map(s => `
+          <button class="tile" data-show="${s.id}">
+            <img src="${s.image}" alt="" loading="lazy">
+            <strong>${UI.esc(s.title)}</strong>
+            <span>${UI.esc(s.artist || '')}</span>
+          </button>`).join('')}</div>`
+        : '<button class="back" data-back>‹ Volver</button><p class="lead">No encontré podcasts con eso.</p>';
+    } catch {
+      this.el.innerHTML = UI.error('No se pudo buscar.', () => this.search(q));
     }
   },
 

@@ -1,256 +1,132 @@
-// Música: elegís un estilo y suena dentro de la app (YouTube), con novedades primero.
-// Los datos los arma scripts/update-music.mjs (GitHub Actions) en data/music.json.
+// Música: radios de pura música por estilo, de cualquier país.
+// Arriba van las elegidas sin anuncios (SomaFM y Radio Paradise, mantenidas por sus oyentes);
+// abajo, las más votadas de ese estilo en radio-browser.info.
 
-const STYLES = [
-  { id: '', name: 'Argentina' },
-  { id: 'mundo', name: 'Mundo' },
-  { id: 'latina', name: 'Latina' },
-  { id: 'pop', name: 'Pop' },
-  { id: 'rock', name: 'Rock' },
-  { id: 'hiphop', name: 'Hip-Hop' },
-  { id: 'electronica', name: 'Electrónica' },
-  { id: 'rnb', name: 'R&B' },
-  { id: 'country', name: 'Country' }
+const SOMA = (id, name, desc) => ({ id: `soma-${id}`, name, desc, url: `https://ice1.somafm.com/${id}-128-mp3`, noAds: true });
+const RP = (id, name, desc) => ({ id: `rp-${id}`, name, desc, url: `https://stream.radioparadise.com/${id}-192`, noAds: true });
+
+const GENRES = [
+  { id: 'mix', name: 'De todo', tags: ['top 40', 'hits'], picks: [
+    RP('mp3', 'Radio Paradise', 'Rock, pop y de todo, elegido a mano'),
+    RP('global', 'Radio Paradise Global', 'Música de todo el mundo'),
+    SOMA('indiepop', 'Indie Pop Rocks', 'Indie y pop alternativo'),
+    SOMA('poptron', 'PopTron', 'Electropop y synthpop')
+  ]},
+  { id: 'trap', name: 'Trap', tags: ['trap'], picks: [
+    SOMA('fluid', 'Fluid', 'Hip-hop instrumental y beats')
+  ]},
+  { id: 'reggaeton', name: 'Reggaetón', tags: ['reggaeton', 'urbano'], picks: [] },
+  { id: 'rock', name: 'Rock', tags: ['rock'], picks: [
+    RP('rock', 'Radio Paradise Rock', 'Rock clásico y nuevo, sin cortes'),
+    SOMA('bagel', 'BAGeL Radio', 'Rock alternativo'),
+    SOMA('metal', 'Metal Detector', 'Metal'),
+    SOMA('seventies', 'Left Coast 70s', 'Rock de los 70')
+  ]},
+  { id: 'rocknacional', name: 'Rock nacional', tags: ['rock nacional', 'rock argentino', 'rock en español'], picks: [] },
+  { id: 'pop', name: 'Pop', tags: ['pop'], picks: [
+    SOMA('indiepop', 'Indie Pop Rocks', 'Indie y pop alternativo'),
+    SOMA('u80s', 'Underground 80s', 'Pop y new wave de los 80')
+  ]},
+  { id: 'electronica', name: 'Electrónica', tags: ['electronic', 'house', 'techno'], picks: [
+    SOMA('beatblender', 'Beat Blender', 'Deep house y downtempo'),
+    SOMA('thetrip', 'The Trip', 'Progressive house y trance'),
+    SOMA('defcon', 'DEF CON Radio', 'Electrónica para concentrarse'),
+    SOMA('cliqhop', 'cliqhop idm', 'IDM y electrónica experimental')
+  ]},
+  { id: 'hiphop', name: 'Hip-Hop', tags: ['hip hop', 'hiphop', 'rap'], picks: [
+    SOMA('fluid', 'Fluid', 'Hip-hop instrumental y beats')
+  ]},
+  { id: 'chill', name: 'Chill', tags: ['chillout', 'lounge'], picks: [
+    SOMA('groovesalad', 'Groove Salad', 'Chill y downtempo, la más escuchada de SomaFM'),
+    RP('mellow', 'Radio Paradise Mellow', 'Tranqui, para la ruta'),
+    SOMA('lush', 'Lush', 'Voces suaves y electrónica'),
+    SOMA('secretagent', 'Secret Agent', 'Lounge con onda de película')
+  ]},
+  { id: 'cumbia', name: 'Cumbia', tags: ['cumbia'], picks: [] },
+  { id: 'jazz', name: 'Jazz', tags: ['jazz'], picks: [
+    SOMA('sonicuniverse', 'Sonic Universe', 'Jazz moderno'),
+    SOMA('7soul', 'Seven Inch Soul', 'Soul y funk clásico')
+  ]},
+  { id: 'reggae', name: 'Reggae', tags: ['reggae'], picks: [
+    SOMA('reggae', 'Heavyweight Reggae', 'Reggae y roots')
+  ]},
+  { id: 'country', name: 'Country', tags: ['country'], picks: [
+    SOMA('bootliquor', 'Boot Liquor', 'Americana y country')
+  ]}
 ];
-
-const NEW_DAYS = 60;
-
-// Una lista de YT Music por estilo. Se guarda en el teléfono; data/playlists.json trae las de arranque.
-const Playlists = {
-  defaults: {},
-  async load() {
-    try { this.defaults = await (await fetch('data/playlists.json', { cache: 'no-cache' })).json(); } catch {}
-  },
-  mine() { return JSON.parse(localStorage.getItem('xmu:playlists') || '{}'); },
-  get(style) { return this.mine()[style || 'todo'] || this.defaults[style || 'todo'] || ''; },
-  set(style, id) { const m = this.mine(); m[style || 'todo'] = id; localStorage.setItem('xmu:playlists', JSON.stringify(m)); },
-  parse(url) {
-    const m = String(url).match(/[?&]list=([\w-]+)/) || String(url).trim().match(/^((?:PL|RD|OL|VL)[\w-]+)$/);
-    return m ? m[1] : '';
-  }
-};
 
 const Music = {
   el: document.getElementById('music-list'),
   chips: document.getElementById('music-styles'),
-  current: localStorage.getItem('xmu:style2') || '',
-  songs: [],
-  view: { fresh: [], top: [] },
+  current: localStorage.getItem('xmu:genre') || 'mix',
+  more: [],
 
-  async init() {
-    this.chips.innerHTML = STYLES.map(s => `<button class="chip" data-id="${s.id}">${s.name}</button>`).join('');
+  init() {
+    this.chips.innerHTML = GENRES.map(g => `<button class="chip" data-id="${g.id}">${g.name}</button>`).join('');
     this.chips.addEventListener('click', e => {
       const b = e.target.closest('.chip');
       if (b) this.select(b.dataset.id);
     });
     this.el.addEventListener('click', e => this.onClick(e));
-    this.el.addEventListener('submit', e => {
-      e.preventDefault();
-      const id = Playlists.parse(e.target.url.value);
-      if (!id) return alertBox('Ese enlace no parece una lista. Tiene que tener "list=" adentro.');
-      Playlists.set(this.current, id);
-      this.select(this.current);
-      alertBox('Lista guardada.');
-    });
-    this.el.innerHTML = UI.loading();
-    await Playlists.load();
-    try {
-      const r = await fetch('data/music.json', { cache: 'no-cache' });
-      this.songs = (await r.json()).songs;
-      this.select(this.current);
-    } catch {
-      this.el.innerHTML = UI.error('No se pudo cargar la música.', () => this.init());
-    }
+    this.select(GENRES.some(g => g.id === this.current) ? this.current : 'mix');
   },
 
-  select(id) {
+  genre() { return GENRES.find(g => g.id === this.current); },
+
+  async select(id) {
     this.current = id;
-    localStorage.setItem('xmu:style2', id);
+    localStorage.setItem('xmu:genre', id);
     this.chips.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c.dataset.id === id));
     this.chips.querySelector('.chip.active')?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+    const g = this.genre();
+    this.more = [];
+    this.render(true);
+    const lists = await Promise.all(g.tags.map(tag => radioAPI(`/json/stations/search?${new URLSearchParams({
+      tag, hidebroken: 'true', order: 'votes', reverse: 'true', limit: '40', bitrateMin: '64'
+    })}`).catch(() => [])));
+    const seen = new Set(g.picks.map(p => p.name.toLowerCase()));
+    const pickNames = g.picks.map(p => p.name.toLowerCase());
+    const more = lists.flat()
+      .filter(s => !pickNames.some(n => s.name.toLowerCase().includes(n)))
+      .sort((a, b) => b.votes - a.votes)
+      .map(s => ({ ...Radio.map(s), country: s.country }))
+      .filter(s => s.url?.startsWith('https') && !seen.has(s.name.toLowerCase()) && seen.add(s.name.toLowerCase()))
+      .slice(0, 30);
+    if (this.current !== id) return;
+    this.more = more;
+    this.render(false);
+  },
 
-    // "Todo" = top de Argentina; un estilo = ese estilo en Argentina y el mundo.
-    const pool = id === 'mundo' ? this.songs.filter(s => Object.keys(s.charts).length >= 4)
-      : id ? this.songs.filter(s => s.style === id)
-      : this.songs.filter(s => s.charts.ar).sort((a, b) => a.charts.ar - b.charts.ar);
-    const cutoff = Date.now() - NEW_DAYS * 864e5;
-    // Variedad: máximo 2 temas nuevos por artista.
-    const per = {};
-    const fresh = pool.filter(s => new Date(s.released) > cutoff)
-      .filter(s => { const a = s.artist.split(/,|&| feat/i)[0].trim(); per[a] = (per[a] || 0) + 1; return per[a] <= 2; })
-      .slice(0, 15);
-    const top = pool.filter(s => !fresh.includes(s)).slice(0, 50);
-    this.view = { fresh, top };
-    const name = STYLES.find(s => s.id === id)?.name || 'Argentina';
+  row(s) {
+    const fav = Favs.has(s.id);
+    const sub = s.desc || [s.country, s.tags].filter(Boolean).join(' · ');
+    return `<li class="row station" data-st="${s.id}">
+      <span class="logo">${s.logo ? `<img src="${UI.esc(s.logo)}" alt="" loading="lazy" onerror="this.remove()">` : ''}<b>${UI.esc(s.name.slice(0, 2).toUpperCase())}</b></span>
+      <div class="meta"><strong>${UI.esc(s.name)}</strong><span>${s.noAds ? '<em class="tag">SIN ANUNCIOS</em> ' : ''}${UI.esc(sub)}</span></div>
+      <button class="fav ${fav ? 'on' : ''}" data-fav="${s.id}" aria-label="Favorita">${fav ? '★' : '☆'}</button>
+    </li>`;
+  },
 
-    if (!pool.length) {
-      this.el.innerHTML = '<div class="placeholder"><span class="dot"></span><p>Todavía no hay temas de este estilo en los rankings.</p></div>';
-      return;
-    }
-    const pl = Playlists.get(id);
+  render(loading) {
+    const g = this.genre();
+    const first = g.picks[0] || this.more[0];
     this.el.innerHTML = `
-      ${pl ? `<div class="actions">
-        <button class="cta" data-play-list><span>▶</span> Escuchar ${UI.esc(name)}</button>
-        <button class="ghost" data-send-list title="Para escuchar con la pantalla apagada">Pantalla apagada</button>
-      </div>
-      <button class="link" data-edit-list>Cambiar lista de ${UI.esc(name)}</button>`
-      : this.listForm(name)}
-      ${fresh.length ? `<h2>Nuevos y buenos</h2>${this.rows(fresh, 'fresh', true)}` : ''}
-      <h2>${id ? `Top ${UI.esc(name)}` : 'Top en Argentina'}</h2>
-      ${this.rows(top, 'top')}`;
+      ${first ? `<button class="cta" data-st="${first.id}"><span>▶</span> Poner ${UI.esc(g.name.toLowerCase())}</button>` : ''}
+      ${g.picks.length ? `<h2>Sin anuncios</h2><ol class="list">${g.picks.map(s => this.row(s)).join('')}</ol>` : ''}
+      <h2>${g.id === 'mix' ? 'Más radios' : `Más radios de ${UI.esc(g.name.toLowerCase())}`}</h2>
+      ${loading ? UI.loading() : this.more.length ? `<ol class="list">${this.more.map(s => this.row(s)).join('')}</ol>` : '<p class="lead">No encontré más radios de este estilo.</p>'}`;
   },
 
-  queue() { return [...this.view.fresh, ...this.view.top]; },
-
-  listForm(name, value = '') {
-    return `<form class="list-form" data-list-form>
-      <label>Pegá el enlace de una lista de YT Music para <b>${UI.esc(name)}</b></label>
-      <p>En YT Music abrí la lista, tocá <b>Compartir</b> → <b>Copiar enlace</b> y pegalo acá.</p>
-      <input class="search" name="url" type="url" placeholder="https://music.youtube.com/playlist?list=..." value="${UI.esc(value)}" autocomplete="off">
-      <button class="cta" type="submit">Guardar lista</button>
-    </form>`;
-  },
-
-  rows(list, group, isNew = false) {
-    return `<ol class="list">${list.map((s, i) => `
-      <li class="row" data-group="${group}" data-i="${i}">
-        ${isNew ? '<span class="badge">NUEVO</span>' : `<span class="rank">${i + 1}</span>`}
-        <img src="${s.image}" alt="" loading="lazy">
-        <div class="meta"><strong>${UI.esc(s.title)}</strong><span>${UI.esc(s.artist)}</span></div>
-      </li>`).join('')}</ol>`;
+  find(id) {
+    return this.genre().picks.find(s => s.id === id) || this.more.find(s => s.id === id) || Favs.all().find(s => s.id === id);
   },
 
   onClick(e) {
-    const pl = Playlists.get(this.current);
-    const name = STYLES.find(s => s.id === this.current)?.name || 'Argentina';
-    if (e.target.closest('[data-play-list]')) return MusicPlayer.startPlaylist(pl);
-    if (e.target.closest('[data-send-list]')) {
-      MusicPlayer.pause();
-      window.location.href = `https://music.youtube.com/playlist?list=${encodeURIComponent(pl)}`;
-      return;
-    }
-    if (e.target.closest('[data-edit-list]')) {
-      e.target.closest('[data-edit-list]').outerHTML = this.listForm(name, `https://music.youtube.com/playlist?list=${pl}`);
-      return;
-    }
-    const row = e.target.closest('[data-group]');
-    if (!row) return;
-    const i = Number(row.dataset.i) + (row.dataset.group === 'top' ? this.view.fresh.length : 0);
-    MusicPlayer.start(this.queue(), i);
+    const fav = e.target.closest('[data-fav]');
+    if (fav) { Favs.toggle(this.find(fav.dataset.fav)); return this.render(false); }
+    const st = e.target.closest('[data-st]');
+    if (!st) return;
+    const s = this.find(st.dataset.st);
+    Player.play({ src: s.url, title: s.name, subtitle: s.desc || this.genre().name, artwork: s.logo, live: true });
   }
 };
-
-// Reproductor de YouTube embebido (sin pantalla apagada: es un límite de iPhone).
-const MusicPlayer = {
-  yt: null,
-  ready: null,
-  list: [],
-  i: 0,
-
-  load() {
-    if (this.ready) return this.ready;
-    this.ready = new Promise(resolve => {
-      window.onYouTubeIframeAPIReady = () => {
-        this.yt = new YT.Player('yt', {
-          width: '100%', height: '100%',
-          playerVars: { playsinline: 1, controls: 0, rel: 0, modestbranding: 1, iv_load_policy: 3 },
-          events: {
-            onReady: () => resolve(),
-            onStateChange: e => this.onState(e.data),
-            onError: () => (this.mode === 'playlist' ? this.yt.nextVideo() : this.next())
-          }
-        });
-      };
-      const s = document.createElement('script');
-      s.src = 'https://www.youtube.com/iframe_api';
-      document.head.appendChild(s);
-    });
-    return this.ready;
-  },
-
-  async start(songs, index) {
-    const s = songs[index];
-    if (!s) return;
-    if (!s.yt) {
-      // Buscamos el video con la clave (si hay) y suena acá mismo.
-      if (!YTKey.get()) {
-        Search.input.value = `${s.title} ${s.artist}`;
-        window.scrollTo(0, 0);
-        return Search.run(Search.input.value);
-      }
-      try {
-        const [hit] = await ytSearch(`${s.title} ${s.artist}`, 1);
-        if (!hit) return alertBox('No encontré ese tema en YouTube.');
-        s.yt = hit.yt;
-      } catch { return alertBox('No se pudo buscar ese tema.'); }
-    }
-    this.list = songs.filter(x => x.yt);
-    this.i = this.list.indexOf(s);
-    Player.useMusic();
-    await this.load();
-    this.playCurrent();
-  },
-
-  mode: 'songs',
-
-  async startPlaylist(listId) {
-    this.mode = 'playlist';
-    Player.useMusic();
-    Player.setNowPlaying('Cargando lista…', 'YouTube Music');
-    await this.load();
-    this.yt.loadPlaylist({ list: listId, listType: 'playlist', index: 0 });
-    this.yt.setShuffle?.(false);
-  },
-
-  playCurrent() {
-    this.mode = 'songs';
-    const s = this.list[this.i];
-    if (!s) return;
-    this.yt.loadVideoById(s.yt);
-    Player.setNowPlaying(s.title, s.artist, s.image);
-  },
-
-  next() {
-    if (this.mode === 'playlist') return this.yt.nextVideo();
-    if (this.i < this.list.length - 1) { this.i++; this.playCurrent(); }
-  },
-  prev() {
-    if (this.mode === 'playlist') return this.yt.previousVideo();
-    if (this.i > 0) { this.i--; this.playCurrent(); }
-  },
-  toggle() {
-    if (!this.yt) return;
-    this.yt.getPlayerState() === YT.PlayerState.PLAYING ? this.yt.pauseVideo() : this.yt.playVideo();
-  },
-  pause() { this.yt?.pauseVideo?.(); },
-
-  onState(state) {
-    if (this.mode === 'playlist') {
-      if (state === YT.PlayerState.PLAYING) {
-        const d = this.yt.getVideoData();
-        const id = d.video_id;
-        Player.setNowPlaying(d.title || 'YouTube Music', d.author || '', id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : '');
-      }
-    } else if (state === YT.PlayerState.ENDED) this.next();
-    Player.setPlaying(state === YT.PlayerState.PLAYING);
-  },
-
-  // Lista temporal de YouTube con hasta 50 temas: suena con tu Premium y la pantalla apagada.
-  sendToYouTube(songs) {
-    const ids = songs.filter(s => s.yt).slice(0, 50).map(s => s.yt);
-    if (!ids.length) {
-      alertBox('Todavía no hay videos listos para este estilo. Probá en un rato.');
-      return;
-    }
-    this.pause();
-    window.location.href = `https://www.youtube.com/watch_videos?video_ids=${ids.join(',')}`;
-  }
-};
-
-function alertBox(msg) {
-  const d = document.createElement('div');
-  d.className = 'toast';
-  d.textContent = msg;
-  document.body.appendChild(d);
-  setTimeout(() => d.remove(), 3500);
-}

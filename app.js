@@ -31,14 +31,13 @@ function show(name) {
 }
 tabs.forEach(t => t.addEventListener('click', () => show(t.dataset.view)));
 
-// Reproductor compartido: modo "audio" (podcasts y radio) o "music" (YouTube).
+// Reproductor compartido (música, podcasts y radio).
 const audio = document.getElementById('audio');
 const playerEl = document.getElementById('player');
 const backBtn = document.getElementById('back-btn');
 const fwdBtn = document.getElementById('fwd-btn');
 
 const Player = {
-  mode: 'audio',
   onTime: null,
 
   show() {
@@ -60,20 +59,7 @@ const Player = {
 
   setPlaying(on) { playerEl.classList.toggle('playing', on); },
 
-  useMusic() {
-    audio.pause();
-    this.onTime = null;
-    this.mode = 'music';
-    playerEl.classList.add('music');
-    playerEl.classList.remove('live');
-    backBtn.textContent = '⏮'; fwdBtn.textContent = '⏭';
-    this.show();
-  },
-
   play({ src, title: t, subtitle = '', artwork, startAt = 0, onTime = null, live = false }) {
-    if (this.mode === 'music') MusicPlayer.pause();
-    this.mode = 'audio';
-    playerEl.classList.remove('music');
     playerEl.classList.toggle('live', live);
     backBtn.textContent = '-15'; fwdBtn.textContent = '+30';
     this.onTime = onTime;
@@ -85,11 +71,10 @@ const Player = {
   },
 
   toggle() {
-    if (this.mode === 'music') return MusicPlayer.toggle();
     audio.paused ? audio.play() : audio.pause();
   },
-  back() { this.mode === 'music' ? MusicPlayer.prev() : (audio.currentTime = Math.max(0, audio.currentTime - 15)); },
-  fwd() { this.mode === 'music' ? MusicPlayer.next() : (audio.currentTime += 30); }
+  back() { audio.currentTime = Math.max(0, audio.currentTime - 15); },
+  fwd() { audio.currentTime += 30; }
 };
 
 document.getElementById('play-btn').addEventListener('click', () => Player.toggle());
@@ -113,12 +98,9 @@ if ('mediaSession' in navigator) {
   const set = (a, fn) => { try { navigator.mediaSession.setActionHandler(a, fn); } catch {} };
   set('seekbackward', () => Player.back());
   set('seekforward', () => Player.fwd());
-  set('previoustrack', () => Player.back());
-  set('nexttrack', () => Player.fwd());
 }
 
 Music.init();
-Search.init();
 Podcasts.init();
 Radio.init();
 News.init();

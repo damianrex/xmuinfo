@@ -232,3 +232,6 @@ h2 { font-size: 20px; font-weight: 700; margin: 26px 0 10px; letter-spacing: -0.
 .row img.wide { width: 80px; height: 45px; border-radius: 8px; }
 .warn { color: var(--accent) !important; }
 .list-form a { color: var(--text); }
+.tag { font-style: normal; font-size: 10px; font-weight: 800; letter-spacing: .06em; color: var(--accent); }
+.station .meta { gap: 4px; }
+.xlogo { width: 48px; height: 48px; border-radius: 50%; background: var(--surface); display: grid; place-items: center; font-size: 20px; font-weight: 700; flex: none; }

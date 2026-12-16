@@ -52,6 +52,14 @@ const API = {
     return parseFeed(await getJSON(`https://itunes.apple.com/${COUNTRY}/rss/toppodcasts/limit=50${g}/json`));
   },
 
+  async searchPodcasts(term) {
+    const data = await getJSON(`https://itunes.apple.com/search?media=podcast&entity=podcast&limit=40&country=${COUNTRY}&term=${encodeURIComponent(term)}`);
+    return (data.results || []).map(r => ({
+      id: String(r.collectionId), title: r.collectionName, artist: r.artistName,
+      image: big(r.artworkUrl600 || r.artworkUrl100), genre: r.primaryGenreName
+    }));
+  },
+
   async episodes(podcastId) {
     const data = await getJSON(
       `https://itunes.apple.com/lookup?id=${podcastId}&country=${COUNTRY}&media=podcast&entity=podcastEpisode&limit=30`

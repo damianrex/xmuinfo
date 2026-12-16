@@ -22,15 +22,14 @@
 
   <main>
     <section class="view active" id="view-musica" data-title="Música">
-      <form id="music-search" class="search-form" role="search">
-        <input class="search" type="search" placeholder="Buscar canción o artista" autocomplete="off" enterkeyhint="search">
-      </form>
-      <div id="search-results" hidden></div>
       <div class="chips" id="music-styles"></div>
       <div id="music-list"></div>
     </section>
 
     <section class="view" id="view-podcasts" data-title="Podcasts">
+      <form id="podcast-search" class="search-form" role="search">
+        <input class="search" name="q" type="search" placeholder="Buscar podcast (tema, nombre o persona)" autocomplete="off" enterkeyhint="search">
+      </form>
       <div class="chips" id="podcast-cats"></div>
       <div id="podcast-list"></div>
     </section>
@@ -47,7 +46,7 @@
   </main>
 
   <div class="player" id="player" hidden>
-    <div class="art" id="art"><img id="np-img" alt=""><div id="yt-box"><div id="yt"></div></div></div>
+    <div class="art" id="art"><img id="np-img" alt=""></div>
     <div class="now">
       <strong id="np-title">Nada sonando</strong>
       <span id="np-sub"></span>
@@ -82,7 +81,6 @@
 
   <script src="api.js"></script>
   <script src="music.js"></script>
-  <script src="search.js"></script>
   <script src="podcasts.js"></script>
   <script src="radio.js"></script>
   <script src="news.js"></script>

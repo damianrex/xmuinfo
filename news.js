@@ -1,6 +1,24 @@
 // Noticias: titulares recientes por tema (data/news.json, se actualiza cada hora).
 // "Escuchar titulares" los lee en voz alta, para usar manejando.
 
+// X no deja leer publicaciones sin pagar su API, así que esto abre X directo en lo que importa.
+const X_LINKS = {
+  searches: [
+    { q: 'inteligencia artificial', name: 'IA en español, en vivo' },
+    { q: 'AI OR OpenAI OR Anthropic OR Gemini min_faves:500', name: 'Lo más compartido de IA (inglés)' },
+    { q: 'Argentina min_faves:1000', name: 'Lo más compartido de Argentina' }
+  ],
+  accounts: [
+    ['DotCSV', 'Carlos Santana · IA en español'],
+    ['bilinkis', 'Santiago Bilinkis · tecnología'],
+    ['xataka', 'Xataka · tecnología'],
+    ['OpenAI', 'OpenAI'],
+    ['AnthropicAI', 'Anthropic'],
+    ['GoogleDeepMind', 'Google DeepMind'],
+    ['xai', 'xAI']
+  ]
+};
+
 const News = {
   el: document.getElementById('news-list'),
   chips: document.getElementById('news-topics'),
@@ -17,6 +35,7 @@ const News = {
     try {
       const r = await fetch('data/news.json', { cache: 'no-cache' });
       this.topics = (await r.json()).topics;
+      this.topics.push({ id: 'x', name: 'X', items: [] });
       this.chips.innerHTML = this.topics.map(t => `<button class="chip" data-id="${t.id}">${UI.esc(t.name)}</button>`).join('');
       this.select(this.topics.some(t => t.id === this.current) ? this.current : this.topics[0].id);
     } catch {
@@ -29,6 +48,7 @@ const News = {
     this.current = id;
     localStorage.setItem('xmu:news', id);
     this.chips.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c.dataset.id === id));
+    if (id === 'x') return this.renderX();
     const items = this.topics.find(t => t.id === id)?.items || [];
     this.el.innerHTML = `
       ${'speechSynthesis' in window ? '<button class="cta" data-read><span>▶</span> Escuchar titulares</button>' : ''}
@@ -36,6 +56,20 @@ const News = {
         <li class="row" data-link="${UI.esc(n.link)}">
           <div class="meta"><strong>${UI.esc(n.title)}</strong><span>${UI.esc(n.source)} · ${this.ago(n.date)}</span></div>
         </li>`).join('')}</ol>`;
+  },
+
+  renderX() {
+    const live = q => `https://x.com/search?q=${encodeURIComponent(q)}&f=live`;
+    this.el.innerHTML = `
+      <p class="lead">Se abre en la app de X.</p>
+      <h2>Búsquedas</h2>
+      <ol class="list">${X_LINKS.searches.map(s => `
+        <li class="row" data-link="${UI.esc(live(s.q))}"><span class="xlogo">𝕏</span>
+          <div class="meta"><strong>${UI.esc(s.name)}</strong><span>${UI.esc(s.q)}</span></div></li>`).join('')}</ol>
+      <h2>Cuentas</h2>
+      <ol class="list">${X_LINKS.accounts.map(([u, d]) => `
+        <li class="row" data-link="https://x.com/${u}"><span class="xlogo">@</span>
+          <div class="meta"><strong>@${u}</strong><span>${UI.esc(d)}</span></div></li>`).join('')}</ol>`;
   },
 
   ago(d) {
@@ -70,6 +104,6 @@ const News = {
   onClick(e) {
     if (e.target.closest('[data-read]')) return this.read();
     const row = e.target.closest('[data-link]');
-    if (row) window.open(row.dataset.link, '_blank');
+    if (row) window.location.href = row.dataset.link;
   }
 };
