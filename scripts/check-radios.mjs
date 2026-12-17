@@ -6,7 +6,7 @@ const src = await readFile(new URL('../radio.js', import.meta.url), 'utf8');
 const urls = new Set();
 for (const m of src.matchAll(/https:\/\/[^'"`\s]+/g)) {
   const u = m[0];
-  if (!u.includes('radio-browser') && !u.includes('${')) urls.add(u);
+  if (!/radio-browser|api\.|somafm\.com\/(songs|logos)/.test(u) && !u.includes('${')) urls.add(u);
 }
 for (const [, c] of src.matchAll(/SOMA\('([\w-]+)'/g)) urls.add(`https://ice1.somafm.com/${c}-128-mp3`);
 for (const [, c] of src.matchAll(/RP\('([\w-]+)'/g)) urls.add(`https://stream.radioparadise.com/${c}-192`);

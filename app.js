@@ -152,9 +152,22 @@ document.getElementById('play-btn').addEventListener('click', () => Player.toggl
 
 // Modo auto: pantalla completa con botones enormes. Se abre tocando la barra.
 const car = document.getElementById('car');
-document.querySelector('.player .now').addEventListener('click', () => { car.hidden = false; });
-document.querySelector('.player .art').addEventListener('click', () => { car.hidden = false; });
-document.getElementById('car-close').addEventListener('click', () => { car.hidden = true; });
+// Con el modo auto abierto, la pantalla no se apaga sola (útil con el teléfono en el soporte).
+let wakeLock = null;
+const keepAwake = async on => {
+  try {
+    if (on && 'wakeLock' in navigator && !wakeLock) {
+      wakeLock = await navigator.wakeLock.request('screen');
+      wakeLock.addEventListener('release', () => { wakeLock = null; });
+    } else if (!on && wakeLock) { await wakeLock.release(); wakeLock = null; }
+  } catch {}
+};
+const openCar = () => { car.hidden = false; keepAwake(true); };
+const closeCar = () => { car.hidden = true; keepAwake(false); };
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !car.hidden) keepAwake(true); });
+document.querySelector('.player .now').addEventListener('click', openCar);
+document.querySelector('.player .art').addEventListener('click', openCar);
+document.getElementById('car-close').addEventListener('click', closeCar);
 document.getElementById('car-play').addEventListener('click', () => Player.toggle());
 document.getElementById('car-back').addEventListener('click', () => Player.back());
 document.getElementById('car-fwd').addEventListener('click', () => Player.fwd());
@@ -219,7 +232,7 @@ sleepBtn.addEventListener('click', () => {
 // Deslizar hacia abajo para cerrar
 let y0 = null;
 car.addEventListener('touchstart', e => { y0 = e.touches[0].clientY; }, { passive: true });
-car.addEventListener('touchend', e => { if (y0 !== null && e.changedTouches[0].clientY - y0 > 90) car.hidden = true; y0 = null; });
+car.addEventListener('touchend', e => { if (y0 !== null && e.changedTouches[0].clientY - y0 > 90) closeCar(); y0 = null; });
 backBtn.addEventListener('click', () => Player.back());
 fwdBtn.addEventListener('click', () => Player.fwd());
 // El botón muestra pausa recién cuando de verdad suena.

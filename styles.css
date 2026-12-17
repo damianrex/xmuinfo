@@ -293,3 +293,4 @@ h2 { font-size: 20px; font-weight: 700; margin: 26px 0 10px; letter-spacing: -0.
 .skip, .car-skip { display: grid; place-items: center; }
 .player.loading .play, .car.loading .car-play { animation: pulse 1s ease-in-out infinite; }
 @keyframes pulse { 50% { opacity: .55; } }
+.car-awake { color: var(--muted); font-size: 13px; text-align: center; }
