@@ -78,13 +78,16 @@ const Player = {
   },
 
   live: false,
+  tracks: false,
   onPrev: null,
   onNext: null,
   retries: 0,
 
   // live: radio en vivo. onPrev/onNext: cambiar de emisora con ⏮ ⏭ (y desde el auto).
-  play({ src, title: t, subtitle = '', artwork, startAt = 0, onTime = null, live = false, onPrev = null, onNext = null }) {
+  // tracks: canciones propias, ⏮ ⏭ pasan de canción.
+  play({ src, title: t, subtitle = '', artwork, startAt = 0, onTime = null, live = false, tracks = false, onPrev = null, onNext = null }) {
     this.live = live;
+    this.tracks = tracks;
     this.onPrev = onPrev;
     this.onNext = onNext;
     this.retries = 0;
@@ -94,15 +97,17 @@ const Player = {
     playerEl.classList.remove('has-song');
     this.current = { src, title: t, subtitle, artwork };
     playerEl.classList.toggle('live', live);
+    playerEl.classList.toggle('tracks', tracks);
     playerEl.classList.toggle('can-skip', !live || !!(onPrev || onNext));
-    backBtn.innerHTML = live ? '<svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>' : '-15';
-    fwdBtn.innerHTML = live ? '<svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg>' : '+30';
+    backBtn.innerHTML = live || tracks ? '<svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>' : '-15';
+    fwdBtn.innerHTML = live || tracks ? '<svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg>' : '+30';
     document.getElementById('car-back').innerHTML = backBtn.innerHTML;
     document.getElementById('car-fwd').innerHTML = fwdBtn.innerHTML;
     const car = document.getElementById('car');
     car.classList.toggle('live', live);
+    car.classList.toggle('tracks', tracks);
     car.classList.toggle('can-skip', !live || !!(onPrev || onNext));
-    audio.playbackRate = live ? 1 : Number(localStorage.getItem('xmu:speed') || 1);
+    audio.playbackRate = live || tracks ? 1 : Number(localStorage.getItem('xmu:speed') || 1);
     this.onTime = onTime;
     this.setLoading(true);
     audio.src = src;
@@ -126,8 +131,8 @@ const Player = {
     if (on) document.getElementById('np-sub').textContent = 'Conectando…';
     else if (this.current && !this.song) document.getElementById('np-sub').textContent = this.current.subtitle;
   },
-  back() { this.live ? this.onPrev?.() : (audio.currentTime = Math.max(0, audio.currentTime - 15)); },
-  fwd() { this.live ? this.onNext?.() : (audio.currentTime += 30); },
+  back() { this.live || this.tracks ? this.onPrev?.() : (audio.currentTime = Math.max(0, audio.currentTime - 15)); },
+  fwd() { this.live || this.tracks ? this.onNext?.() : (audio.currentTime += 30); },
 
   // Reconecta sola si la radio se corta (túneles, zonas sin señal).
   reconnect() {
@@ -178,7 +183,7 @@ speedBtn.addEventListener('click', () => {
   const cur = Number(localStorage.getItem('xmu:speed') || 1);
   const next = SPEEDS[(SPEEDS.indexOf(cur) + 1) % SPEEDS.length];
   localStorage.setItem('xmu:speed', next);
-  if (!Player.live) audio.playbackRate = next;
+  if (!Player.live && !Player.tracks) audio.playbackRate = next;
   showSpeed();
 
 });
@@ -250,7 +255,7 @@ setInterval(() => {
   if (Date.now() - Player.lastMove > 15000) { Player.lastMove = Date.now(); Player.reconnect(); }
 }, 3000);
 // Algunas radios cortan la conexión de vez en cuando: si "termina", volvemos a conectar.
-audio.addEventListener('ended', () => { if (Player.live) Player.reconnect(); });
+audio.addEventListener('ended', () => { if (Player.live) Player.reconnect(); else if (Player.tracks) Player.onNext?.(); });
 audio.addEventListener('pause', () => { Player.setPlaying(false); Player.setLoading(false); });
 
 let lastSave = 0;
@@ -275,6 +280,7 @@ if ('mediaSession' in navigator) {
 Podcasts.init();
 Radio.init();
 News.init();
+Music.init();
 show(location.hash.slice(1) || localStorage.getItem('xmu:tab') || 'radio');
 
 if ('serviceWorker' in navigator) {
