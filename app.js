@@ -299,5 +299,6 @@ if ('serviceWorker' in navigator) {
 // Al volver a la app, refresca los titulares si pasaron más de 15 minutos.
 let lastNews = Date.now();
 document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) Music.cleanup();
   if (!document.hidden && Date.now() - lastNews > 15 * 60 * 1000) { lastNews = Date.now(); News.init(); }
 });

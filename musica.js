@@ -18,11 +18,12 @@ const MusicDB = {
     return new Promise((res, rej) => {
       const t = db.transaction('files', mode);
       const out = fn(t.objectStore('files'));
-      t.oncomplete = () => res(out?.result ?? out);
+      t.oncomplete = () => res(out instanceof IDBRequest ? out.result : out);
       t.onerror = () => rej(t.error);
       t.onabort = () => rej(t.error);
     });
   },
+  del(names) { return this.tx('readwrite', s => { names.forEach(n => s.delete(n)); }); },
   put(name, blob) { return this.tx('readwrite', s => { s.put(blob, name); }); },
   get(name) { return this.tx('readonly', s => s.get(name)); },
   clear() { return this.tx('readwrite', s => { s.clear(); }); }
@@ -64,6 +65,7 @@ async function* readZip(file) {
   }
 }
 
+const KEEP_DAYS = 7;
 const base = p => p.split(/[\\/]/).pop();
 const norm = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const mmss = s => s ? `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}` : '';
@@ -133,6 +135,19 @@ const Music = {
     this.picker.addEventListener('change', () => { const f = [...this.picker.files]; this.picker.value = ''; if (f.length) this.import(f); });
     document.getElementById('music-sheet').addEventListener('click', e => this.onSheet(e));
     this.load(JSON.parse(localStorage.getItem('xmu:lib') || 'null') || { songs: [], lists: [] });
+    this.cleanup();
+  },
+
+  // Las canciones que no escuchaste en 7 días se borran solas del teléfono, para ahorrar espacio.
+  async cleanup() {
+    const limit = Date.now() - KEEP_DAYS * 86400000;
+    const old = this.lib.songs.filter(s => Math.max(s.last || 0, s.added || 0) < limit && s.f !== this.playing?.f);
+    if (!old.length) return;
+    try { await MusicDB.del(old.map(s => s.f)); } catch { return; }
+    const gone = new Set(old.map(s => s.f));
+    this.load({ songs: this.lib.songs.filter(s => !gone.has(s.f)), lists: this.lib.lists });
+    this.saveLib();
+    toast(`Borré ${old.length} canciones que no escuchaste en ${KEEP_DAYS} días`);
   },
 
   load(lib) {
@@ -157,7 +172,7 @@ const Music = {
     const addSong = async (name, blob) => {
       const f = base(name);
       await MusicDB.put(f, new Blob([blob], { type: mime(f) }));
-      songs.set(f, { f, ...fromName(f), ...(songs.get(f) || {}), f });
+      songs.set(f, { f, ...fromName(f), ...(songs.get(f) || {}), f, added: Date.now() });
       progress(`Guardando canciones… ${++done}`);
     };
     const addList = (name, text) => {
@@ -243,7 +258,7 @@ const Music = {
       this.el.innerHTML = `<div class="placeholder music-empty"><span class="dot"></span>
         <p>Todavía no hay canciones en este teléfono.</p>
         <button class="cta" data-import><span>＋</span> Agregar mi música</button>
-        <small>Elegí el archivo MiMusica.zip (o tus .mp3). Se guardan acá y suenan sin internet.</small></div>`;
+        <small>Elegí el archivo MiMusica.zip (o tus .mp3). Se guardan acá y suenan sin internet. Las que no escuches en ${KEEP_DAYS} días se borran solas.</small></div>`;
       return;
     }
     const list = this.list();
@@ -259,7 +274,7 @@ const Music = {
         <button class="cta small mode" data-mode aria-label="Cambiar orden">${this.shuffle ? '🔀' : '🔁'}</button></div>
         <ol class="list">${songs.map(s => this.row(s, list)).join('')}</ol>`
         : `<p class="lead">${list?.mine && !list.files.length ? 'Lista vacía. Tocá ＋ en cualquier canción para agregarla.' : 'No encontré canciones.'}</p>`}
-      ${list || this.query ? '' : `<p class="music-foot"><button class="link" data-import>＋ Agregar más canciones</button> · <button class="link" data-wipe>Borrar todo del teléfono</button></p>`}`;
+      ${list || this.query ? '' : `<p class="music-foot"><button class="link" data-import>＋ Agregar más canciones</button> · <button class="link" data-wipe>Borrar todo del teléfono</button><br><small>Las que no escuches en ${KEEP_DAYS} días se borran solas.</small></p>`}`;
   },
 
   // Reproduce una canción guardada; ⏮ ⏭ y el final de la canción pasan por la cola.
@@ -270,6 +285,8 @@ const Music = {
     if (this.url) URL.revokeObjectURL(this.url);
     this.url = URL.createObjectURL(blob);
     this.playing = s;
+    s.last = Date.now();
+    this.saveLib();
     if (typeof NowPlaying !== 'undefined') NowPlaying.stop();
     const step = d => {
       const q = this.queue;
