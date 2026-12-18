@@ -1,5 +1,9 @@
 // Arma data/news.json con titulares recientes (Google Noticias, Argentina, en español).
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
+
+// Si un tema viene vacío (falla de red), se mantienen los titulares anteriores.
+let prev = {};
+try { prev = Object.fromEntries(JSON.parse(await readFile('data/news.json', 'utf8')).topics.map(t => [t.id, t.items])); } catch {}
 
 const GN = 'hl=es-419&gl=AR&ceid=AR:es-419';
 const TOPICS = [
@@ -29,11 +33,11 @@ for (const t of TOPICS) {
     }).filter(i => i.title && i.link)
       .filter(i => Date.now() - new Date(i.date) < 36 * 3600e3) // solo de las últimas 36 horas
       .sort((a, b) => b.date.localeCompare(a.date)).slice(0, 40);
-    out.topics.push({ id: t.id, name: t.name, items });
+    out.topics.push({ id: t.id, name: t.name, items: items.length ? items : (prev[t.id] || []) });
     console.log(t.id, items.length);
   } catch (e) {
     console.warn(t.id, e.message);
-    out.topics.push({ id: t.id, name: t.name, items: [] });
+    out.topics.push({ id: t.id, name: t.name, items: prev[t.id] || [] });
   }
 }
 await writeFile('data/news.json', JSON.stringify(out));

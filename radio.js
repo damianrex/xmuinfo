@@ -263,6 +263,12 @@ const Radio = {
           <a class="meta song-link" href="${UI.esc(Saved.ytm(x))}" target="_blank" rel="noopener"><strong>${UI.esc(x.title)}</strong><span>${UI.esc(x.artist)} · Buscar en YT Music ↗</span></a>
           <button class="fav on" data-unsave="${i}" aria-label="Quitar">✕</button></li>`).join('')}</ol>` : ''}
       ${!this.query && g.id === 'mejores' && favs.length ? `<h2>Tus favoritas</h2><ol class="list">${favs.map(s => this.row(s)).join('')}</ol>` : ''}
+      ${(() => {
+        if (this.query || g.id !== 'mejores') return '';
+        const favIds = new Set(favs.map(f => f.id));
+        const recent = JSON.parse(localStorage.getItem('xmu:recent') || '[]').filter(r => !favIds.has(r.id)).slice(1, 4);
+        return recent.length ? `<h2>Escuchadas hace poco</h2><ol class="list">${recent.map(r => this.row(r)).join('')}</ol>` : '';
+      })()}
       ${picks.some(p => p.noAds) ? `<h2>Sin anuncios</h2><ol class="list">${picks.filter(p => p.noAds).map(s => this.row(s)).join('')}</ol>` : ''}
       ${picks.some(p => !p.noAds) ? `<h2>Destacadas</h2><ol class="list">${picks.filter(p => !p.noAds).map(s => this.row(s)).join('')}</ol>` : ''}
       ${g.id === 'mejores' && !this.query ? '' : `<h2>${moreTitle}</h2>
@@ -270,7 +276,8 @@ const Radio = {
   },
 
   find(id) {
-    return this.genre().picks.find(s => s.id === id) || this.more.find(s => s.id === id) || Favs.all().find(s => s.id === id);
+    return this.genre().picks.find(s => s.id === id) || this.more.find(s => s.id === id) || Favs.all().find(s => s.id === id)
+      || JSON.parse(localStorage.getItem('xmu:recent') || '[]').find(s => s.id === id);
   },
 
   onClick(e) {
@@ -296,6 +303,9 @@ const Radio = {
   play(s) {
     this.playing = s;
     localStorage.setItem('xmu:last', JSON.stringify(s));
+    const recent = JSON.parse(localStorage.getItem('xmu:recent') || '[]').filter(x => x.id !== s.id);
+    recent.unshift(s);
+    localStorage.setItem('xmu:recent', JSON.stringify(recent.slice(0, 6)));
     const step = d => {
       const list = this.playlist();
       const i = list.findIndex(x => x.id === this.playing.id);
