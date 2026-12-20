@@ -241,7 +241,8 @@ const Radio = {
 
   row(s) {
     const fav = Favs.has(s.id);
-    return `<li class="row station" data-st="${s.id}">
+    const on = this.playing?.id === s.id;
+    return `<li class="row station${on ? ' on-air' : ''}" data-st="${s.id}">
       <span class="logo">${s.logo ? `<img src="${UI.esc(s.logo)}" alt="" loading="lazy" onerror="this.remove()">` : ''}<b>${UI.esc(s.name.slice(0, 2).toUpperCase())}</b></span>
       <div class="meta"><strong>${UI.esc(s.name)}</strong><span>${s.noAds ? '<em class="tag">SIN ANUNCIOS</em> ' : ''}${s.id.startsWith('soma-') || s.id === 'kexp' ? '<em class="tag">♪ CANCIÓN</em> ' : ''}${UI.esc(s.desc || '')}</span></div>
       <button class="fav ${fav ? 'on' : ''}" data-fav="${s.id}" aria-label="Favorita">${fav ? '★' : '☆'}</button>
@@ -317,6 +318,7 @@ const Radio = {
       onPrev: () => step(-1), onNext: () => step(1)
     });
     NowPlaying.start(s);
+    this.render(false);
     if (!s.noAds) fetch(`${RADIO_SERVERS[0]}/json/url/${s.id}`).catch(() => {});
   }
 };
