@@ -166,13 +166,21 @@ const Podcasts = {
     }
   },
 
-  playEpisode(ep) {
+  // list: de dónde salió el episodio; al terminar sigue con el siguiente de esa lista.
+  playEpisode(ep, list = null) {
+    if (!ep) return;
     Progress.setLast(ep);
     const p = Progress.get(ep.id);
     Player.play({
       src: ep.url, title: ep.title, subtitle: ep.podcast, artwork: ep.image,
       startAt: p && p.dur - p.pos > 30 ? p.pos : 0,
-      onTime: (pos, dur) => Progress.set(ep.id, pos, dur)
+      onTime: (pos, dur) => Progress.set(ep.id, pos, dur),
+      onEnded: () => {
+        Progress.set(ep.id, 1, 1);
+        const i = list ? list.findIndex(x => x.id === ep.id) : -1;
+        const next = i >= 0 ? list.slice(i + 1).find(x => { const p = Progress.get(x.id); return !p || p.pos / p.dur < 0.97; }) : null;
+        if (next) { toast(`Sigue: ${next.title}`); this.playEpisode(next, list); }
+      }
     });
   },
 
@@ -193,8 +201,8 @@ const Podcasts = {
       return;
     }
     const ne = t.closest('[data-newep]');
-    if (ne) return this.playEpisode(this.newEps.find(x => x.id === ne.dataset.newep));
+    if (ne) return this.playEpisode(this.newEps.find(x => x.id === ne.dataset.newep), this.newEps);
     const ep = t.closest('[data-ep]');
-    if (ep) this.playEpisode(this.episodes.find(x => x.id === ep.dataset.ep));
+    if (ep) this.playEpisode(this.episodes.find(x => x.id === ep.dataset.ep), this.episodes);
   }
 };

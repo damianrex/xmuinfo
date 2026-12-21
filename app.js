@@ -85,7 +85,8 @@ const Player = {
 
   // live: radio en vivo. onPrev/onNext: cambiar de emisora con ⏮ ⏭ (y desde el auto).
   // tracks: canciones propias, ⏮ ⏭ pasan de canción.
-  play({ src, title: t, subtitle = '', artwork, startAt = 0, onTime = null, live = false, tracks = false, onPrev = null, onNext = null }) {
+  play({ src, title: t, subtitle = '', artwork, startAt = 0, onTime = null, live = false, tracks = false, onPrev = null, onNext = null, onEnded = null }) {
+    this.onEnded = onEnded;
     this.live = live;
     this.tracks = tracks;
     this.onPrev = onPrev;
@@ -255,7 +256,7 @@ setInterval(() => {
   if (Date.now() - Player.lastMove > 15000) { Player.lastMove = Date.now(); Player.reconnect(); }
 }, 3000);
 // Algunas radios cortan la conexión de vez en cuando: si "termina", volvemos a conectar.
-audio.addEventListener('ended', () => { if (Player.live) Player.reconnect(); else if (Player.tracks) Player.onNext?.(); });
+audio.addEventListener('ended', () => { if (Player.live) Player.reconnect(); else if (Player.tracks) Player.onNext?.(); else Player.onEnded?.(); });
 audio.addEventListener('pause', () => { Player.setPlaying(false); Player.setLoading(false); });
 
 let lastSave = 0;
