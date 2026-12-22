@@ -59,9 +59,9 @@ const News = {
       ${'speechSynthesis' in window ? '<button class="cta" data-read><span>▶</span> Escuchar titulares</button>' : ''}
       <p class="updated">Actualizado ${this.ago(this.updated)}</p>
       <ol class="list news">${items.map(n => `
-        <li class="row" data-link="${UI.esc(n.link)}">
+        <li><a class="row link-row" href="${UI.esc(n.link)}" target="_blank" rel="noopener">
           <div class="meta"><strong>${UI.esc(n.title)}</strong><span>${UI.esc(n.source)} · ${this.ago(n.date)}</span></div>
-        </li>`).join('')}</ol>`;
+        </a></li>`).join('')}</ol>`;
   },
 
   renderX() {
@@ -70,12 +70,12 @@ const News = {
       <p class="lead">Se abre en la app de X.</p>
       <h2>Búsquedas</h2>
       <ol class="list">${X_LINKS.searches.map(s => `
-        <li class="row" data-link="${UI.esc(live(s.q))}"><span class="xlogo">𝕏</span>
-          <div class="meta"><strong>${UI.esc(s.name)}</strong><span>${UI.esc(s.q)}</span></div></li>`).join('')}</ol>
+        <li><a class="row link-row" href="${UI.esc(live(s.q))}" target="_blank" rel="noopener"><span class="xlogo">𝕏</span>
+          <div class="meta"><strong>${UI.esc(s.name)}</strong><span>${UI.esc(s.q)}</span></div></a></li>`).join('')}</ol>
       <h2>Cuentas</h2>
       <ol class="list">${X_LINKS.accounts.map(([u, d]) => `
-        <li class="row" data-link="https://x.com/${u}"><span class="xlogo">@</span>
-          <div class="meta"><strong>@${u}</strong><span>${UI.esc(d)}</span></div></li>`).join('')}</ol>`;
+        <li><a class="row link-row" href="https://x.com/${u}" target="_blank" rel="noopener"><span class="xlogo">@</span>
+          <div class="meta"><strong>@${u}</strong><span>${UI.esc(d)}</span></div></a></li>`).join('')}</ol>`;
   },
 
   ago(d) {
@@ -109,7 +109,5 @@ const News = {
 
   onClick(e) {
     if (e.target.closest('[data-read]')) return this.read();
-    const row = e.target.closest('[data-link]');
-    if (row) window.location.href = row.dataset.link;
   }
 };
