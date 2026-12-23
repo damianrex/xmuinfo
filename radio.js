@@ -46,6 +46,17 @@ const LOS40URBAN = ads('los40urban', 'LOS40 Urban', 'España · reggaetón y urb
 const LOS40 = ads('los40', 'LOS40', 'España · los hits del momento', 'https://playerservices.streamtheworld.com/api/livestream-redirect/LOS40.mp3');
 const PLAZA = st('plaza', 'Nightwave Plaza', 'Vaporwave y synth, para la ruta de noche', 'https://radio.plaza.one/mp3');
 
+// Navidad: aparece solo del 1 de diciembre al 6 de enero.
+const _d = new Date();
+const XMAS = (_d.getMonth() === 11 || (_d.getMonth() === 0 && _d.getDate() <= 6)) ? [
+  { id: 'navidad', name: '🎄 Navidad', tags: ['christmas', 'navidad'], picks: [
+    SOMA('christmas', 'Christmas Lounge', 'clásicos navideños tranqui'),
+    SOMA('xmasrocks', 'Christmas Rocks!', 'navidad en clave rock'),
+    SOMA('jollysoul', 'Jolly Ol\' Soul', 'navidad soul y funk'),
+    SOMA('xmasinfrisko', 'Xmas in Frisko', 'navidad rara y divertida')
+  ]}
+] : [];
+
 const GENRES = [
   { id: 'mejores', name: 'Las mejores', tags: [], picks: [
     RP('mp3', 'Radio Paradise', 'EE.UU. · rock, pop y de todo, elegido a mano'),
@@ -129,6 +140,7 @@ const GENRES = [
   { id: 'country', name: 'Country', tags: ['country'], picks: [
     SOMA('bootliquor', 'Boot Liquor', 'americana y country')
   ]},
+  ...XMAS,
   { id: 'argentina', name: 'Argentina', country: 'AR', picks: [
     NAC(39, 'Nacional Rock', 'radio pública, rock argentino'),
     NAC(38, 'Nacional Folklórica', 'radio pública, folklore')
