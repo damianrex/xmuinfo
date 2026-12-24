@@ -182,6 +182,9 @@ const NowPlaying = {
   }
 };
 
+// Bandera del país a partir del código (AR → 🇦🇷)
+const flag = cc => /^[A-Z]{2}$/.test(cc || '') ? String.fromCodePoint(...[...cc].map(c => 0x1F1E6 + c.charCodeAt(0) - 65)) : '';
+
 const Radio = {
   el: document.getElementById('radio-list'),
   chips: document.getElementById('radio-genres'),
@@ -213,7 +216,7 @@ const Radio = {
       name: s.name.trim(),
       url: s.url_resolved,
       logo: s.favicon && s.favicon.startsWith('https') ? s.favicon : '',
-      desc: [s.country === 'Argentina' ? s.state : s.country, (s.tags || '').split(',').filter(Boolean).slice(0, 2).join(', ')].filter(Boolean).join(' · ')
+      desc: [flag(s.countrycode) + ' ' + (s.countrycode === 'AR' ? (s.state || 'Argentina') : s.country), (s.tags || '').split(',').filter(Boolean).slice(0, 2).join(', ')].filter(x => x && x.trim()).join(' · ')
     };
   },
 
