@@ -321,3 +321,9 @@ h2 { font-size: 20px; font-weight: 700; margin: 26px 0 10px; letter-spacing: -0.
 .station.on-air .meta strong { color: var(--accent); }
 .station.on-air .meta strong::before { content: '▶ '; font-size: 13px; vertical-align: 2px; }
 .link-row { color: inherit; text-decoration: none; }
+
+/* Accesibilidad: chips más fáciles de tocar y sin animaciones si el iPhone tiene "Reducir movimiento" */
+.chip { height: 48px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
