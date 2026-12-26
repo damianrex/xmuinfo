@@ -168,8 +168,12 @@ const keepAwake = async on => {
     } else if (!on && wakeLock) { await wakeLock.release(); wakeLock = null; }
   } catch {}
 };
-const openCar = () => { car.hidden = false; keepAwake(true); };
-const closeCar = () => { car.hidden = true; keepAwake(false); };
+// Reloj grande en modo auto
+const carClock = document.getElementById('car-clock');
+let clockTimer = null;
+const tickClock = () => { carClock.textContent = new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }); };
+const openCar = () => { car.hidden = false; keepAwake(true); tickClock(); clearInterval(clockTimer); clockTimer = setInterval(tickClock, 10000); };
+const closeCar = () => { car.hidden = true; keepAwake(false); clearInterval(clockTimer); };
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !car.hidden) keepAwake(true); });
 document.querySelector('.player .now').addEventListener('click', openCar);
 document.querySelector('.player .art').addEventListener('click', openCar);
