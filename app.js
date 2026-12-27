@@ -178,6 +178,8 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && !c
 document.querySelector('.player .now').addEventListener('click', openCar);
 document.querySelector('.player .art').addEventListener('click', openCar);
 document.getElementById('car-close').addEventListener('click', closeCar);
+// Tocar la carátula grande también pausa/reanuda (blanco más fácil manejando)
+document.getElementById('car-img').addEventListener('click', () => Player.toggle());
 document.getElementById('car-play').addEventListener('click', () => Player.toggle());
 document.getElementById('car-back').addEventListener('click', () => Player.back());
 document.getElementById('car-fwd').addEventListener('click', () => Player.fwd());
