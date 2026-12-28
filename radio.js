@@ -247,7 +247,8 @@ const Radio = {
       .filter(s => !pickNames.some(n => s.name.toLowerCase().includes(n)))
       .map(s => this.map(s))
       // Solo https: el iPhone bloquea audio http dentro de una app segura.
-      .filter(s => s.url?.startsWith('https') && !seen.has(s.name.toLowerCase()) && seen.add(s.name.toLowerCase()))
+      // Sin repetidas: "Radio Mitre", "RADIO MITRE " y "Radio-Mitre" cuentan como la misma.
+      .filter(s => { const k = s.name.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, ''); return s.url?.startsWith('https') && !seen.has(k) && seen.add(k); })
       .slice(0, 40);
     if (this.current !== id) return;
     this.more = more;
