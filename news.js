@@ -89,20 +89,25 @@ const News = {
     const btn = this.el.querySelector('[data-read]');
     if (speechSynthesis.speaking) return this.stop();
     const items = (this.topics.find(t => t.id === this.current)?.items || []).slice(0, 10);
+    // Baja la música mientras lee y la vuelve a poner al terminar.
+    const a = document.getElementById('audio');
+    this.resume = a && !a.paused;
+    if (this.resume) Player.toggle();
     const voice = speechSynthesis.getVoices().find(v => v.lang === 'es-AR') ||
       speechSynthesis.getVoices().find(v => v.lang.startsWith('es'));
     items.forEach((n, i) => {
       const u = new SpeechSynthesisUtterance(`${n.title}. ${n.source}.`);
       u.lang = 'es-AR';
       if (voice) u.voice = voice;
-      if (i === items.length - 1) u.onend = () => this.stop();
+      if (i === items.length - 1) u.onend = () => this.stop(true);
       speechSynthesis.speak(u);
     });
     if (btn) btn.innerHTML = '<span>■</span> Parar';
   },
 
-  stop() {
+  stop(done) {
     if ('speechSynthesis' in window) speechSynthesis.cancel();
+    if (this.resume) { this.resume = false; if (done || document.getElementById('audio').paused) Player.toggle(); }
     const btn = this.el.querySelector('[data-read]');
     if (btn) btn.innerHTML = '<span>▶</span> Escuchar titulares';
   },
