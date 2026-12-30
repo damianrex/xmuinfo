@@ -58,7 +58,8 @@ const Player = {
     if ('mediaSession' in navigator) {
       navigator.mediaSession.metadata = new MediaMetadata({
         title: t, artist: subtitle,
-        artwork: artwork ? [{ src: artwork, sizes: '400x400', type: 'image/jpeg' }] : []
+        // Sin carátula, la pantalla bloqueada y CarPlay muestran el ícono naranja de la app.
+        artwork: artwork ? [{ src: artwork, sizes: '512x512' }] : [{ src: new URL('icons/icon-512.png', location.href).href, sizes: '512x512', type: 'image/png' }]
       });
     }
   },
