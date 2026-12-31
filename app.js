@@ -236,7 +236,8 @@ sleepBtn.addEventListener('click', () => {
   clearInterval(sleepTimer);
   sleepEnd = SLEEPS[sleepIdx] ? Date.now() + SLEEPS[sleepIdx] * 60000 : 0;
   if (sleepEnd) sleepTimer = setInterval(() => {
-    if (Date.now() >= sleepEnd) { audio.pause(); sleepEnd = 0; sleepIdx = 0; clearInterval(sleepTimer); }
+    // Al terminar: pausa y suelta la pantalla para que el iPhone se pueda bloquear y no gaste batería.
+    if (Date.now() >= sleepEnd) { audio.pause(); sleepEnd = 0; sleepIdx = 0; clearInterval(sleepTimer); if (!car.hidden) closeCar(); toast('⏾ Apagado por el temporizador'); }
     showSleep();
   }, 15000);
   showSleep();
