@@ -36,6 +36,8 @@ for (const t of TOPICS) {
       if (source && title.endsWith(` - ${source}`)) title = title.slice(0, -source.length - 3);
       return { title, source, link: tag(it, 'link'), date: new Date(tag(it, 'pubDate')).toISOString() };
     }).filter(i => i.title && i.link)
+      // Fuera los "titulares" que son solo el nombre de una sección ("Noticias Mundo", "Últimas noticias").
+      .filter(i => i.title.split(/\s+/).length >= 4)
       .sort((a, b) => b.date.localeCompare(a.date));
     // Solo de las últimas 36 horas; en días flojos (feriados) completa con las de 48 h
     // y con las que ya teníamos, sin repetir. La app igual esconde las de más de 48 h.
